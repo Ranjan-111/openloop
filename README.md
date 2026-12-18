@@ -1,0 +1,68 @@
+# Openloop marketplace
+
+A Next.js + React + TypeScript + Tailwind storefront with a Medusa commerce backend, Mercur marketplace workflows, and PostgreSQL persistence. Local images and fonts remain in `public/assets/`. Authored source stays readable; production builds minify the output.
+
+## Run locally
+
+Requires Node.js 22.6+ (Node 26 is installed here), npm, and PostgreSQL tools (`initdb`, `pg_ctl`, `psql`, `createdb`) on PATH.
+
+```sh
+npm ci
+npm run marketplace:setup
+npm run dev:full
+```
+
+Setup installs backend dependencies, starts an isolated local PostgreSQL cluster on port 5434, runs migrations, and seeds the 82-product catalog. It generates ignored environment files and random admin credentials in `backend/.env`; use `OPENLOOP_ADMIN_EMAIL` and `OPENLOOP_ADMIN_PASSWORD` to sign in. Do not commit these files. Repeating setup preserves existing products and edits.
+
+- Storefront: http://127.0.0.1:3000/
+- Product and brand administration: http://127.0.0.1:3000/admin/
+- Separate brand application portal: http://127.0.0.1:3000/brands/onboard/
+- Backend health: http://127.0.0.1:9000/health
+
+`dev:full` reuses healthy services already running on ports 3000/9000. Stopping it stops only services it started. PostgreSQL remains running to preserve the local environment. Its data and logs live in ignored `.runtime/`; stop it with `pg_ctl -D .runtime/postgres stop` when finished. Back up this database before removing that directory.
+
+`npm run dev` starts only Next.js. `npm run build` exports the storefront to `out/`; `npm start` serves that export with Python 3. The separately running backend is still required. For a different deployment origin, configure backend CORS and `NEXT_PUBLIC_MEDUSA_BACKEND_URL`, then rebuild.
+
+## Commerce and marketplace integration
+
+The backend pins Medusa **2.23.2** with Mercur **2.5.0**, whose supported Medusa range excludes 2.24 and later. The frontend uses the Medusa JavaScript SDK and Mercur client. See the [Medusa SDK documentation](https://docs.medusajs.com/resources/js-sdk) and [Mercur architecture](https://docs.mercurjs.com/learn/architecture).
+
+- Medusa stores products, variants, INR prices, inventory, promotions, carts, payment collections, and orders.
+- Mercur supplies seller creation and approval, seller stock locations, per-variant offers, offer-to-cart workflows, and seller-split order completion. These are executed workflows, not placeholder dependencies.
+- Admin access uses Medusa user authentication. Tokens stay in sessionStorage; passwords are not retained in browser storage. Public catalog responses exclude application contact information and unpublished or unapproved partner products.
+- Brand applications persist as Mercur sellers with application metadata. Approval is required before publication; requesting changes suspends the seller and drafts its managed products. Private application lookup requires the application token saved in the submitting browser, alongside the contact email.
+- Product administration creates real Medusa products and Mercur offers and updates server prices and stock. Uploaded sample images may be stored as data URLs; production media should use object storage.
+- Published partner products automatically join search, collections, brand filters, product pages, chat recommendations, and checkout. Dynamic products use `/products/custom/?id=…` so static hosting needs no rebuild for new records.
+- Checkout creates a Medusa cart using Mercur offers, validates size/stock on the server, applies `OPEN10` through Medusa promotions, and completes a Mercur order group with one order per seller. Retrying completion uses the same cart/order group. Demo payments use Medusa's manual system provider; no money is collected or shipment booked.
+- Existing browser-local partner products/applications are imported once after admin sign-in. Cart, wishlist, chat history, customer demo sessions, and order receipt copies remain browser-local. The database is authoritative for backend orders; the current Orders screen searches receipt copies saved in this browser.
+
+Mercur 2.5's inventory repair migration refers to an older link-table name. `backend/scripts/migrate.mjs` runs schema/link migrations, temporarily aliases the current link with an updatable view, runs upstream scripts, and removes the view. No dependency files are patched.
+
+## Storefront behavior
+
+The compact logo row stays visible. Desktop navigation hides on downward scrolling and returns on upward scrolling; pointer movement does not reveal it. The announcement appears only at the page top. Navbar category titles are links and retain their hover menus; Home & Kitchen and Journal are omitted. Collection pages have no hero, default to three columns on desktop and two on narrow screens, and open filters by default. Grid controls are inside the filters; sorting is on the right. The footer contains essential links only.
+
+Search initially shows only its input; typing reveals suggestions/results. Shared collection templates provide filters, sorting, pagination, and wishlist. Product pages and quick-buy include alternate images, galleries, size selection, size guides, makers/details/care panels, and cart actions. Cart quantities, gift wrapping, notes, discounts, checkout, and saved receipt lookup work with sample data.
+
+Customer sign-in remains a demo email/code flow (`123456`) or guest session. Chat uses local deterministic responses. Newsletter and contact forms save locally. These flows do not send emails or provide live customer authentication/support. There is no live ONDC network registration, settlement, tax/shipping calculation, or payment gateway integration. Local event bus, locks, and cache are in memory; production needs durable infrastructure, deployment hardening, real customer identity, and payment/shipping providers.
+
+## Source and verification
+
+- `app/catalog.ts`: seed catalog, local asset paths, collections, and matching.
+- `app/storefront.tsx`, `app/shop-pages.tsx`, `app/globals.css`: shared responsive storefront and shopping UI.
+- `app/commerce.ts`, `app/medusa.ts`, `app/management.tsx`: backend clients, catalog state, administration, and onboarding.
+- `backend/src/lib/marketplace.ts`: product, offer, seller, approval, and import operations.
+- `backend/src/api/`: authenticated admin and public catalog/application/demo-checkout endpoints.
+- `backend/src/scripts/seed.ts`: repeatable database initialization.
+
+```sh
+npm run typecheck
+npm run typecheck:backend
+npm run build
+npm --prefix backend run build
+npm run test:marketplace
+```
+
+The marketplace check requires the backend running. It exercises unauthorized admin rejection, sign-in, pending-brand visibility, approval, product/offer creation, price/stock updates, discounts, two-seller split checkout, and idempotent completion. It keeps named demo fixtures and drafts the test product afterward. Browser verification covers the live catalog/admin, category destinations, and downward/upward/top-only header behavior. Earlier checks cover filters, wishlist, quick-buy, galleries, size guide, cart, checkout, and chat.
+
+Original extractions remain backed up outside this project as `../9-11-original-extraction.tar.gz` and `../openloop-more-pages-original.tar.gz`. Original trackers, Shopify runtime, and active original-business navigation were removed. The homepage film reuses local campaign footage and gift-wrapping art is an approximation.

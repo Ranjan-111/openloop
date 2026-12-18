@@ -1,0 +1,31 @@
+{
+  "name": "openloop-storefront",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev --hostname 127.0.0.1",
+    "build": "next build",
+    "start": "python3 -m http.server 3000 --bind 127.0.0.1 --directory out",
+    "typecheck": "tsc --noEmit",
+    "marketplace:setup": "node scripts/marketplace.mjs --setup",
+    "dev:full": "node scripts/marketplace.mjs",
+    "typecheck:backend": "tsc --noEmit --project backend/tsconfig.json",
+    "test:marketplace": "node scripts/check-marketplace.mjs"
+  },
+  "dependencies": {
+    "@medusajs/js-sdk": "2.23.2",
+    "@medusajs/types": "2.23.2",
+    "@mercurjs/client": "2.5.0",
+    "next": "16.5.3",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "4.3.5",
+    "@types/node": "26.6.12",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "tailwindcss": "4.3.5",
+    "typescript": "7.0.2"
+  }
+}

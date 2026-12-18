@@ -1,0 +1,31 @@
+{
+  "name": "openloop-marketplace",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "medusa develop --host 127.0.0.1",
+    "build": "medusa build",
+    "migrate": "node scripts/migrate.mjs",
+    "seed": "node --experimental-strip-types ../scripts/export-catalog.mjs && medusa exec ./src/scripts/seed.ts"
+  },
+  "dependencies": {
+    "@medusajs/admin-sdk": "2.23.2",
+    "@medusajs/cli": "2.23.2",
+    "@medusajs/core-flows": "2.23.2",
+    "@medusajs/framework": "2.23.2",
+    "@medusajs/medusa": "2.23.2",
+    "@medusajs/types": "2.23.2",
+    "@medusajs/utils": "2.23.2",
+    "@mercurjs/core": "2.5.0",
+    "@mercurjs/types": "2.5.0",
+    "dotenv": "18.0.10",
+    "express": "5.3.0",
+    "http-proxy-middleware": "3.0.11",
+    "pg": "8.23.1"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.12",
+    "ts-node": "10.9.2",
+    "typescript": "5.9.3"
+  }
+}
