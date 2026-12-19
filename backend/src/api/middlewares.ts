@@ -24,7 +24,7 @@ export default defineMiddlewares({
             res.setHeader("Vary", "Origin");
             res.setHeader(
               "Access-Control-Allow-Headers",
-              "Content-Type,Authorization,x-publishable-api-key",
+              "Content-Type,Authorization,x-publishable-api-key,x-medusa-locale,x-medusa-currency,x-medusa-region,x-medusa-sales-channel",
             );
             res.setHeader("Access-Control-Allow-Methods", "GET,POST,OPTIONS");
           }

@@ -425,18 +425,24 @@ export default function Management({
                   !localStorage.getItem("openloop-preview-imported") &&
                   (preview.brands.length || preview.products.length)
                 ) {
-                  const imported = await mercur.admin.openloop.mutate({
-                    action: "import",
-                    data: preview,
-                  });
-                  localStorage.setItem(
-                    "openloop-applications",
-                    JSON.stringify({
-                      ...applications(),
-                      ...imported.applicationTokens,
-                    }),
-                  );
-                  localStorage.setItem("openloop-preview-imported", "true");
+                  try {
+                    const imported = await mercur.admin.openloop.mutate({
+                      action: "import",
+                      data: preview,
+                    });
+                    localStorage.setItem(
+                      "openloop-applications",
+                      JSON.stringify({
+                        ...applications(),
+                        ...imported.applicationTokens,
+                      }),
+                    );
+                    localStorage.setItem("openloop-preview-imported", "true");
+                  } catch {
+                    setMessage(
+                      "Signed in. Some saved demo data could not be imported; you can manage the server catalog and brands below.",
+                    );
+                  }
                 }
                 notifyCommerce();
               } catch {
