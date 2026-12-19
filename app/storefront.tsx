@@ -24,7 +24,7 @@ import Chat from "./chat";
 
 import { useCatalog } from "./commerce";
 
-const navigation = ["Home", "Men", "Women", "*Gifting*", "Collection", "About"];
+const navigation = ["Home", "Men", "Women", "Shoes", "Journal", "About"];
 function Icon({
   name,
 }: {
@@ -791,30 +791,34 @@ export default function Storefront({
             </button>
           </div>
         </div>
-        <nav className="desktop-nav" aria-label="Main navigation">
-          {navigation.map((item) => (
-            <a
-              key={item}
-              href={item === "Home" ? "/" : destination(item)}
-              onMouseEnter={() =>
-                setMenu(item === "Home" || item === "About" ? null : item)
-              }
-              onFocus={() =>
-                setMenu(item === "Home" || item === "About" ? null : item)
-              }
-              aria-expanded={
-                item !== "Home" && item !== "About" ? menu === item : undefined
-              }
-              aria-controls={
-                item !== "Home" && item !== "About"
-                  ? "navigation-menu"
-                  : undefined
-              }
-            >
-              {item}
-            </a>
-          ))}
-        </nav>
+        <div className="desktop-nav-slot">
+          <nav className="desktop-nav" aria-label="Main navigation">
+            {navigation.map((item) => (
+              <a
+                key={item}
+                href={item === "Home" ? "/" : destination(item)}
+                onMouseEnter={() =>
+                  setMenu(item === "Home" || item === "About" ? null : item)
+                }
+                onFocus={() =>
+                  setMenu(item === "Home" || item === "About" ? null : item)
+                }
+                aria-expanded={
+                  item !== "Home" && item !== "About"
+                    ? menu === item
+                    : undefined
+                }
+                aria-controls={
+                  item !== "Home" && item !== "About"
+                    ? "navigation-menu"
+                    : undefined
+                }
+              >
+                {item}
+              </a>
+            ))}
+          </nav>
+        </div>
         {menu && (
           <div
             id="navigation-menu"
@@ -904,6 +908,24 @@ export default function Storefront({
                         ))}
                       </div>
                     </>
+                  ) : menu === "Shoes" ? (
+                    <div>
+                      <p>Shoes</p>
+                      {["Men", "Women", "View All"].map((item) => (
+                        <a
+                          key={item}
+                          href={collectionHref(
+                            "Shoes",
+                            item === "View All" ? "" : item,
+                          )}
+                          onClick={() => setMenu(null)}
+                        >
+                          {item === "View All"
+                            ? "View all shoes"
+                            : `${item}’s shoes`}
+                        </a>
+                      ))}
+                    </div>
                   ) : menu === "*Gifting*" ? (
                     <div>
                       <p>Gifting</p>

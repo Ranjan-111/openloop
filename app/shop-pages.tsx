@@ -402,6 +402,128 @@ function ProductCard({
   );
 }
 
+const sortOptions = [
+  ["featured", "Featured"],
+  ["relevance", "Most relevant"],
+  ["best-selling", "Best selling"],
+  ["title-asc", "Alphabetically, A–Z"],
+  ["title-desc", "Alphabetically, Z–A"],
+  ["price-asc", "Price, low to high"],
+  ["price-desc", "Price, high to low"],
+  ["oldest", "Date, old to new"],
+  ["newest", "Date, new to old"],
+] as const;
+
+function SortMenu({
+  value,
+  onChange,
+}: {
+  value: string;
+  onChange: (value: string) => void;
+}) {
+  const [open, setOpen] = useState(false);
+  const root = useRef<HTMLDivElement>(null);
+  const trigger = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const options =
+      root.current?.querySelectorAll<HTMLButtonElement>('[role="option"]');
+    const selected = sortOptions.findIndex(([key]) => key === value);
+    options?.[Math.max(0, selected)]?.focus();
+    function dismiss(event: PointerEvent) {
+      if (!root.current?.contains(event.target as Node)) setOpen(false);
+    }
+    document.addEventListener("pointerdown", dismiss);
+    return () => document.removeEventListener("pointerdown", dismiss);
+  }, [open, value]);
+  return (
+    <div
+      className="catalog-sort"
+      ref={root}
+      onBlur={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget as Node))
+          setOpen(false);
+      }}
+      onKeyDown={(event) => {
+        if (event.key === "Escape") {
+          event.preventDefault();
+          setOpen(false);
+          trigger.current?.focus();
+        }
+        if (
+          !open ||
+          !["ArrowDown", "ArrowUp", "Home", "End"].includes(event.key)
+        )
+          return;
+        event.preventDefault();
+        const options = Array.from(
+          root.current?.querySelectorAll<HTMLButtonElement>(
+            '[role="option"]',
+          ) || [],
+        );
+        const current = options.indexOf(
+          document.activeElement as HTMLButtonElement,
+        );
+        const next =
+          event.key === "Home"
+            ? 0
+            : event.key === "End"
+              ? options.length - 1
+              : (current +
+                  (event.key === "ArrowDown" ? 1 : -1) +
+                  options.length) %
+                options.length;
+        options[next]?.focus();
+      }}
+    >
+      <button
+        ref={trigger}
+        className="catalog-sort-trigger"
+        aria-label={`Sort by: ${sortOptions.find(([key]) => key === value)?.[1] || "Featured"}`}
+        aria-haspopup="listbox"
+        aria-expanded={open}
+        aria-controls="catalog-sort-options"
+        onClick={() => setOpen(!open)}
+        onKeyDown={(event) => {
+          if (!open && ["ArrowDown", "ArrowUp"].includes(event.key)) {
+            event.preventDefault();
+            setOpen(true);
+          }
+        }}
+      >
+        Sort by{" "}
+        <svg viewBox="0 0 16 10" aria-hidden="true">
+          <path d="m2 2 6 6 6-6" />
+        </svg>
+      </button>
+      {open && (
+        <div
+          id="catalog-sort-options"
+          className="catalog-sort-options"
+          role="listbox"
+          aria-label="Sort products"
+        >
+          {sortOptions.map(([key, label]) => (
+            <button
+              key={key}
+              type="button"
+              role="option"
+              aria-selected={value === key}
+              onClick={() => {
+                onChange(key);
+                setOpen(false);
+                trigger.current?.focus();
+              }}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
 export function CatalogPage({
   collection,
   wishlistOnly,
@@ -413,17 +535,18 @@ export function CatalogPage({
   const [sort, setSort] = useState("featured");
   const [columns, setColumns] = useState(3);
   const [page, setPage] = useState(1);
-  const [pageSize, setPageSize] = useState(12);
+  const pageSize = 12;
   const [filtersOpen, setFiltersOpen] = useState(true);
   const [ready, setReady] = useState(false);
   const resultsTop = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const narrow = window.matchMedia("(max-width: 699px)");
-    const resizeGrid = () => setColumns(narrow.matches ? 2 : 3);
+    const resizeGrid = () =>
+      setColumns(narrow.matches ? 2 : filtersOpen ? 3 : 4);
     resizeGrid();
     narrow.addEventListener("change", resizeGrid);
     return () => narrow.removeEventListener("change", resizeGrid);
-  }, []);
+  }, [filtersOpen]);
 
   useEffect(() => {
     function restore() {
@@ -585,33 +708,13 @@ export function CatalogPage({
             </button>
           </div>
           <p role="status">{filtered.length} products</p>{" "}
-          <label>
-            Sort by{" "}
-            <select
-              aria-label="Sort products"
-              value={sort}
-              onChange={(event) => {
-                setSort(event.target.value);
-                setPage(1);
-              }}
-            >
-              {[
-                ["featured", "Featured"],
-                ["relevance", "Most relevant"],
-                ["best-selling", "Best selling"],
-                ["title-asc", "Alphabetically, A–Z"],
-                ["title-desc", "Alphabetically, Z–A"],
-                ["price-asc", "Price, low to high"],
-                ["price-desc", "Price, high to low"],
-                ["oldest", "Date, old to new"],
-                ["newest", "Date, new to old"],
-              ].map(([value, label]) => (
-                <option key={value} value={value}>
-                  {label}
-                </option>
-              ))}
-            </select>
-          </label>
+          <SortMenu
+            value={sort}
+            onChange={(value) => {
+              setSort(value);
+              setPage(1);
+            }}
+          />
         </div>
         <div className={`listing-layout ${filtersOpen ? "filters-open" : ""}`}>
           {filtersOpen && (
@@ -625,7 +728,7 @@ export function CatalogPage({
                   ×
                 </button>
               </div>
-              <details open className="filter-display">
+              <details className="filter-display">
                 <summary>Display</summary>{" "}
                 <div className="grid-controls">
                   {[2, 3, 4].map((count) => (
@@ -655,7 +758,7 @@ export function CatalogPage({
                   ["size", "Size"],
                 ] as const
               ).map(([key, label]) => (
-                <details open key={key}>
+                <details key={key}>
                   <summary>{label}</summary>
                   {Array.from(
                     new Set(
@@ -688,7 +791,7 @@ export function CatalogPage({
                     ))}
                 </details>
               ))}
-              <details open>
+              <details>
                 <summary>Availability</summary>
                 <label>
                   <input
@@ -701,7 +804,7 @@ export function CatalogPage({
                   In stock
                 </label>
               </details>
-              <details open>
+              <details>
                 <summary>Price</summary>
                 <div className="price-filter">
                   <label>
@@ -820,20 +923,6 @@ export function CatalogPage({
               </div>
             )}
             <div className="catalog-pagination">
-              <label>
-                Products per page
-                <select
-                  value={pageSize}
-                  onChange={(event) => {
-                    setPageSize(Number(event.target.value));
-                    setPage(1);
-                  }}
-                >
-                  {[12, 24, 48].map((count) => (
-                    <option key={count}>{count}</option>
-                  ))}
-                </select>
-              </label>
               <nav aria-label="Product pagination">
                 <button
                   aria-label="Previous page"

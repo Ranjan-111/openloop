@@ -93,6 +93,7 @@ export default function Management({
   const [step, setStep] = useState(1);
   const [submitted, setSubmitted] = useState("");
   const [lookup, setLookup] = useState("");
+  const [showApplications, setShowApplications] = useState(false);
   const [lookupEmail, setLookupEmail] = useState("");
   const [lookupVersion, setLookupVersion] = useState(0);
   const [notes, setNotes] = useState<Record<string, string>>({});
@@ -526,8 +527,18 @@ export default function Management({
           <p>WORKSPACE</p>
           {onboarding ? (
             <>
-              <span className="selected">Brand onboarding</span>
-              <a href="#applications">Application status</a>
+              <button
+                className={!showApplications ? "selected" : ""}
+                onClick={() => setShowApplications(false)}
+              >
+                Brand onboarding
+              </button>
+              <button
+                className={showApplications ? "selected" : ""}
+                onClick={() => setShowApplications(true)}
+              >
+                Application status
+              </button>
             </>
           ) : (
             <>
@@ -626,7 +637,10 @@ export default function Management({
           ) : onboarding ? (
             <>
               {submitted ? (
-                <section className="management-card submitted">
+                <section
+                  hidden={showApplications}
+                  className="management-card submitted"
+                >
                   <p className="management-eyebrow">APPLICATION RECEIVED</p>
                   <h2>Your next chapter starts here.</h2>
                   <p>
@@ -650,6 +664,7 @@ export default function Management({
                 </section>
               ) : (
                 <form
+                  hidden={showApplications}
                   className="management-card onboarding-form"
                   onSubmit={submitBrand}
                 >
@@ -837,7 +852,11 @@ export default function Management({
                   </div>
                 </form>
               )}
-              <section className="management-card" id="applications">
+              <section
+                hidden={!showApplications}
+                className="management-card"
+                id="applications"
+              >
                 <h2>Check your application</h2>
                 <form
                   className="application-lookup"
@@ -879,6 +898,7 @@ export default function Management({
                               className="management-button secondary"
                               onClick={() => {
                                 setBrand(item);
+                                setShowApplications(false);
                                 setRevisionId(item.id);
                                 setSubmitted("");
                                 setStep(1);
