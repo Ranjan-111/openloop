@@ -1,14 +1,15 @@
 import { loadEnv } from "@medusajs/framework/utils";
 import { withMercur } from "@mercurjs/core";
 loadEnv(process.env.NODE_ENV || "development", process.cwd());
+const localOrigins = "http://127.0.0.1:3000,http://localhost:3000";
 module.exports = withMercur({
   projectConfig: {
     databaseUrl: process.env.DATABASE_URL,
     http: {
-      storeCors: "http://127.0.0.1:3000,http://localhost:3000",
-      adminCors: "http://127.0.0.1:3000,http://localhost:3000",
-      vendorCors: "http://127.0.0.1:3000,http://localhost:3000",
-      authCors: "http://127.0.0.1:3000,http://localhost:3000",
+      storeCors: process.env.STORE_CORS || localOrigins,
+      adminCors: process.env.ADMIN_CORS || localOrigins,
+      vendorCors: process.env.VENDOR_CORS || localOrigins,
+      authCors: process.env.AUTH_CORS || localOrigins,
       jwtSecret: process.env.JWT_SECRET!,
       cookieSecret: process.env.COOKIE_SECRET!,
     },

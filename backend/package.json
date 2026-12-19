@@ -5,6 +5,7 @@
   "scripts": {
     "dev": "medusa develop --host 127.0.0.1",
     "build": "medusa build",
+    "start": "medusa start",
     "migrate": "node scripts/migrate.mjs",
     "seed": "node --experimental-strip-types ../scripts/export-catalog.mjs && medusa exec ./src/scripts/seed.ts"
   },

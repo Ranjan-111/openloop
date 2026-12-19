@@ -1,4 +1,12 @@
 import { defineMiddlewares, authenticate } from "@medusajs/framework/http";
+const localOrigins = ["http://127.0.0.1:3000", "http://localhost:3000"];
+const allowedOrigins = new Set([
+  ...localOrigins,
+  ...(process.env.STOREFRONT_URLS || "")
+    .split(",")
+    .map((origin) => origin.trim())
+    .filter(Boolean),
+]);
 export default defineMiddlewares({
   routes: [
     {
@@ -11,11 +19,7 @@ export default defineMiddlewares({
       middlewares: [
         (req, res, next) => {
           const origin = req.headers.origin;
-          if (
-            ["http://127.0.0.1:3000", "http://localhost:3000"].includes(
-              String(origin),
-            )
-          ) {
+          if (origin && allowedOrigins.has(origin)) {
             res.setHeader("Access-Control-Allow-Origin", String(origin));
             res.setHeader("Vary", "Origin");
             res.setHeader(
