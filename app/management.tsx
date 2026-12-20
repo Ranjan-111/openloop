@@ -227,8 +227,8 @@ export default function Management({
       ...form,
       brand:
         form.brandId === "openloop"
-          ? "Openloop"
-          : fresh.brands.find((b) => b.id === form.brandId)?.name || "Openloop",
+          ? "ma-shu"
+          : fresh.brands.find((b) => b.id === form.brandId)?.name || "ma-shu",
       name,
       sku,
       slug:
@@ -581,7 +581,7 @@ export default function Management({
               </p>
               <h1>
                 {onboarding
-                  ? "Bring your brand to Openloop"
+                  ? "Bring your brand to ma-shu"
                   : tab === "Products"
                     ? "Your product workspace"
                     : "Brand applications"}
@@ -921,8 +921,8 @@ export default function Management({
             <section className="management-card">
               <h2>Partner review</h2>
               <p className="management-hint">
-                Openloop is the default brand. Additional brands must be
-                approved before their products can be published.
+                ma-shu is the default brand. Additional brands must be approved
+                before their products can be published.
               </p>
               {!data.brands.length ? (
                 <div className="management-empty">
@@ -1005,7 +1005,7 @@ export default function Management({
                       value={form.brandId}
                       onChange={(e) => update("brandId", e.target.value)}
                     >
-                      <option value="openloop">Openloop</option>
+                      <option value="openloop">ma-shu</option>
                       {data.brands.map((b) => (
                         <option key={b.id} value={b.id}>
                           {b.name}
@@ -1250,7 +1250,7 @@ export default function Management({
                         </p>
                         <p>
                           {p.brandId === "openloop"
-                            ? "Openloop"
+                            ? "ma-shu"
                             : data.brands.find((b) => b.id === p.brandId)
                                 ?.name}{" "}
                           · {p.published ? "Published" : "Draft"}

@@ -8,3 +8,5 @@ out/
 .runtime/
 backend/.medusa/
 backend/static/
+
+!backend/.env.example

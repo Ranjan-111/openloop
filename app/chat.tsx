@@ -137,7 +137,7 @@ export default function Chat({
     <aside
       className={`shopping-chat ${expanded ? "expanded" : ""} ${messages.length ? "conversation" : ""}`}
       role="dialog"
-      aria-label="Openloop shopping assistant"
+      aria-label="ma-shu shopping assistant"
       onKeyDown={(event) => {
         if (event.key === "Escape") onOpenChange(false);
       }}
@@ -195,7 +195,7 @@ export default function Chat({
               </div>
             </div>
             <p className="chat-disclaimer">
-              This is Openloop’s demo shopping assistant. Your messages stay in
+              This is ma-shu’s demo shopping assistant. Your messages stay in
               this browser. See{" "}
               <button
                 className="text-link"

@@ -999,9 +999,11 @@ export type Routes = {
         };
     };
     openloop: {
+        authConfig: typeof import("../src/api/openloop/auth-config/route");
         cart: typeof import("../src/api/openloop/cart/route");
         catalog: typeof import("../src/api/openloop/catalog/route");
         checkout: typeof import("../src/api/openloop/checkout/route");
+        customer: typeof import("../src/api/openloop/customer/route");
         onboard: typeof import("../src/api/openloop/onboard/route");
         status: typeof import("../src/api/openloop/status/route");
     };

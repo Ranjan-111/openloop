@@ -393,7 +393,11 @@ function ProductCard({
           {product.stock ? "+" : "Sold out"}
         </button>
       </div>
-      {product.brand && <p className="product-brand">{product.brand}</p>}
+      {product.brand && (
+        <p className="product-brand">
+          {product.brand.replace("Openloop", "ma-shu")}
+        </p>
+      )}
       <h3>
         <a href={productHref(product)}>{product.name}</a>
       </h3>
@@ -597,7 +601,7 @@ export function CatalogPage({
     (product) =>
       matchesQuery(product, query) &&
       (!filters.brand.length ||
-        filters.brand.includes(product.brand || "Openloop")) &&
+        filters.brand.includes(product.brand || "ma-shu")) &&
       (!filters.gender.length || filters.gender.includes(product.gender)) &&
       (!filters.category.length ||
         filters.category.includes(product.category)) &&
@@ -700,6 +704,7 @@ export function CatalogPage({
         <div className="catalog-toolbar" ref={resultsTop}>
           <div>
             <button
+              hidden={filtersOpen}
               aria-expanded={filtersOpen}
               aria-controls="catalog-filters"
               onClick={() => setFiltersOpen(!filtersOpen)}
@@ -765,7 +770,7 @@ export function CatalogPage({
                       base.flatMap((product) =>
                         key === "size"
                           ? product.sizes
-                          : [product[key] || "Openloop"],
+                          : [product[key] || "ma-shu"],
                       ),
                     ),
                   )
@@ -777,13 +782,13 @@ export function CatalogPage({
                           checked={filters[key].includes(value)}
                           onChange={() => update(key, value)}
                         />
-                        {value}
+                        {value === "Openloop" ? "ma-shu" : value}
                         <span>
                           {
                             base.filter((product) =>
                               key === "size"
                                 ? product.sizes.includes(value)
-                                : (product[key] || "Openloop") === value,
+                                : (product[key] || "ma-shu") === value,
                             ).length
                           }
                         </span>
@@ -1044,7 +1049,11 @@ export function ProductPage({
           </div>
         </div>
         <div className="single-product-info">
-          {product.brand && <p className="product-brand">{product.brand}</p>}
+          {product.brand && (
+            <p className="product-brand">
+              {product.brand.replace("Openloop", "ma-shu")}
+            </p>
+          )}
           <div className="product-title-row">
             <h1>{product.name}</h1>
             <button
@@ -1113,7 +1122,7 @@ export function ProductPage({
               <summary>Product details</summary>
               <p>
                 {product.name}. A relaxed, considered piece in{" "}
-                {product.color.toLowerCase()}, selected for the Openloop
+                {product.color.toLowerCase()}, selected for the ma-shu
                 demonstration collection.
               </p>
               <ul>
@@ -1151,8 +1160,8 @@ export function ProductPage({
             <details name="product-information">
               <summary>More information</summary>
               <p>
-                Openloop sample catalog · {product.material} · SKU {product.sku}
-                . Product availability and prices are demonstration data.
+                ma-shu sample catalog · {product.material} · SKU {product.sku}.
+                Product availability and prices are demonstration data.
               </p>
             </details>
           </div>
@@ -1167,7 +1176,7 @@ export function ProductPage({
           collection.
         </p>
         <a className="text-link" href="/about/">
-          Discover Openloop
+          Discover ma-shu
         </a>
       </section>
       {related.length > 0 && (
@@ -1204,7 +1213,7 @@ export function ProductPage({
       <section className="product-testimonials">
         <p>Testimonials</p>
         <blockquote>“{testimonials[review]}”</blockquote>
-        <p>Openloop sample review</p>
+        <p>ma-shu sample review</p>
         <div>
           {testimonials.map((_, i) => (
             <button

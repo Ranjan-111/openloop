@@ -1,221 +1,291 @@
 "use client";
+import { useEffect, useRef, useState } from "react";
 
-import { useEffect, useState } from "react";
+import { customerClient, saveCustomer } from "../../customer-auth";
 
-type DemoCustomer = { email: string; offers: boolean };
-
-export default function SignInPage() {
+export default function AccountPage() {
+  const [mode, setMode] = useState<"signin" | "signup" | "reset">("signin");
+  const [visible, setVisible] = useState(false);
   const [email, setEmail] = useState("");
-  const [offers, setOffers] = useState(true);
-  const [step, setStep] = useState<"email" | "code" | "signed-in">("email");
-  const [code, setCode] = useState("");
-  const [error, setError] = useState("");
-  const [policy, setPolicy] = useState<string | null>(null);
-
+  const [message, setMessage] = useState("");
+  const [remember, setRemember] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [signedIn, setSignedIn] = useState(false);
+  const callbackStarted = useRef(false);
   useEffect(() => {
-    try {
-      const saved: DemoCustomer | null = JSON.parse(
-        localStorage.getItem("openloop-customer") || "null",
-      );
-      if (
-        saved &&
-        typeof saved.email === "string" &&
-        saved.email.includes("@")
-      ) {
-        setEmail(saved.email);
-        setOffers(Boolean(saved.offers));
-        setStep("signed-in");
-      }
-    } catch {
-      /* A demo session can also run without browser storage. */
-    }
+    const params = new URLSearchParams(location.search);
+    if (!params.has("code") && !params.has("error")) return;
+    if (callbackStarted.current) return;
+    callbackStarted.current = true;
+    const persistent =
+      sessionStorage.getItem("ma-shu-oauth-remember") === "true";
+    setBusy(true);
+    customerClient(persistent)
+      .then(async ({ client }) => {
+        if (params.has("error"))
+          throw new Error("Google sign-in was cancelled.");
+        await client.auth.callback(
+          "customer",
+          "google",
+          Object.fromEntries(params),
+        );
+        await client.client.fetch("/openloop/customer", { method: "POST" });
+        await client.auth.refresh();
+        await saveCustomer(client, persistent);
+        setSignedIn(true);
+        setMessage("You’re signed in.");
+      })
+      .catch((error) => setMessage(error.message))
+      .finally(() => {
+        history.replaceState(null, "", "/account/login/");
+        setBusy(false);
+      });
   }, []);
-
-  function signIn(address: string) {
-    setEmail(address);
+  async function googleSignIn() {
+    setBusy(true);
+    setMessage("");
     try {
-      localStorage.setItem(
-        "openloop-customer",
-        JSON.stringify({ email: address, offers }),
+      const { client, google } = await customerClient(remember);
+      if (!google)
+        throw new Error(
+          "Google sign-in needs local Google OAuth client credentials. See backend/.env.example.",
+        );
+      sessionStorage.setItem("ma-shu-oauth-remember", String(remember));
+      const result = await client.auth.login("customer", "google", {});
+      if (typeof result === "string" || !("location" in result))
+        throw new Error("Google did not provide an authorization redirect.");
+      window.location.assign(result.location);
+    } catch (error) {
+      setMessage(
+        error instanceof Error ? error.message : "Google sign-in failed.",
       );
-    } catch {
-      /* Keep this session in memory. */
+      setBusy(false);
     }
-    setStep("signed-in");
-    setError("");
+  }
+  async function submit(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setMessage("");
+    setSignedIn(false);
+    if (mode === "reset") {
+      setMessage(
+        "Password recovery email is not configured for local testing.",
+      );
+      return;
+    }
+    const fields = new FormData(event.currentTarget);
+    const password = String(fields.get("password"));
+    if (mode === "signup" && password !== fields.get("confirm")) {
+      setMessage("Passwords must match.");
+      return;
+    }
+    setBusy(true);
+    try {
+      const { client } = await customerClient(remember);
+      if (mode === "signup") {
+        await client.auth.register("customer", "emailpass", {
+          email,
+          password,
+        });
+        await client.store.customer.create({
+          email,
+          first_name: String(fields.get("first_name")).trim(),
+          last_name: String(fields.get("last_name")).trim(),
+        });
+      }
+      await client.auth.login("customer", "emailpass", { email, password });
+      await saveCustomer(client, remember);
+      setSignedIn(true);
+      setMessage(
+        mode === "signup" ? "Your account is ready." : "You’re signed in.",
+      );
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : "Unable to sign in.");
+    } finally {
+      setBusy(false);
+    }
   }
 
   return (
-    <main className="auth-page">
-      <a className="auth-brand" href="/" aria-label="Openloop home">
-        openloop
-      </a>
-      <section className="auth-card" aria-labelledby="auth-title">
-        {step === "signed-in" ? (
-          <>
-            <h1 id="auth-title">Welcome to Openloop</h1>
-            <p>You’re signed in to the demo as {email}.</p>
-            <a className="auth-primary" href="/">
-              Continue shopping
-            </a>
-            <button
-              className="auth-secondary text-link"
-              onClick={() => {
-                try {
-                  localStorage.removeItem("openloop-customer");
-                } catch {}
-                setStep("email");
-                setCode("");
-              }}
-            >
-              Sign out
-            </button>
-            <p className="auth-demo">
-              Demo account · no real account was created.
-            </p>
-          </>
-        ) : step === "email" ? (
-          <>
-            <h1 id="auth-title">Sign in</h1>
-            <p>Sign in or create an account</p>
-            <button
-              className="auth-primary"
-              onClick={() => signIn("guest@openloop.example")}
-            >
-              Continue with Openloop
-            </button>
-            <div className="auth-divider">
-              <span>or</span>
-            </div>
-            <form
-              onSubmit={(event) => {
-                event.preventDefault();
-                setError("");
-                setStep("code");
-              }}
-            >
-              <div className="auth-email">
-                <label className="sr-only" htmlFor="account-email">
-                  Email
-                </label>
-                <input
-                  id="account-email"
-                  type="email"
-                  autoComplete="email"
-                  placeholder="Email"
-                  required
-                  value={email}
-                  onChange={(event) => setEmail(event.target.value)}
-                />
-                <button type="submit" aria-label="Continue with email">
-                  <svg
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="1.7"
-                    aria-hidden="true"
-                  >
-                    <path d="M4 12h16m-6-6 6 6-6 6" />
-                  </svg>
-                </button>
-              </div>
-              <label className="auth-offers">
-                <input
-                  type="checkbox"
-                  checked={offers}
-                  onChange={(event) => setOffers(event.target.checked)}
-                />
-                Email me with news and offers
-              </label>
-            </form>
-            <p className="auth-terms">
-              By continuing, you agree to our{" "}
-              <button
-                className="text-link"
-                onClick={() => setPolicy("Terms of service")}
-              >
-                Terms of service
-              </button>
-            </p>
-            <p className="auth-demo">
-              Demo only. No email is sent and no mailing list subscription is
-              created.
-            </p>
-          </>
-        ) : (
-          <>
-            <h1 id="auth-title">Enter verification code</h1>
-            <p>Continue as {email}.</p>
-            <p className="demo-code">
-              Your demo code is <strong>123456</strong>.
-            </p>
-            <form
-              onSubmit={(event) => {
-                event.preventDefault();
-                if (code.trim() === "123456") signIn(email);
-                else setError("Enter the demo code 123456 to continue.");
-              }}
-            >
-              <label className="sr-only" htmlFor="verification-code">
-                Verification code
-              </label>
-              <input
-                className="auth-code"
-                id="verification-code"
-                autoFocus
-                inputMode="numeric"
-                autoComplete="one-time-code"
-                pattern="[0-9]{6}"
-                maxLength={6}
-                required
-                placeholder="6-digit code"
-                value={code}
-                onChange={(event) => {
-                  setCode(event.target.value);
-                  setError("");
-                }}
-                aria-describedby="auth-error"
-              />
-              <p id="auth-error" className="auth-error" role="alert">
-                {error}
-              </p>
-              <button className="auth-primary" type="submit">
-                Sign in
-              </button>
-            </form>
-            <button
-              className="auth-secondary text-link"
-              onClick={() => {
-                setStep("email");
-                setCode("");
-                setError("");
-              }}
-            >
-              Use a different email
-            </button>
-          </>
-        )}
-      </section>
-      <button
-        className="auth-privacy"
-        onClick={() => setPolicy("Privacy policy")}
-      >
-        Privacy policy
-      </button>
-      {policy && (
-        <div className="auth-policy">
-          <h2>{policy}</h2>
+    <main className="mashu-auth">
+      <div className="mashu-auth-shell">
+        <aside className="mashu-auth-image">
           <p>
-            This Openloop storefront is a local demonstration. The email address
-            and demo cart are saved only in this browser. No payment is
-            processed, no real account is created, and no marketing subscription
-            is submitted.
+            A THREAD OF TRADITION <span />
           </p>
-          <button className="text-link" onClick={() => setPolicy(null)}>
-            Close
-          </button>
-        </div>
-      )}
+          <div>
+            <h2>
+              Woven
+              <br />
+              With Care.
+              <br />
+              Made For You.
+            </h2>
+            <p>
+              Discover clothing shaped by craft, culture and the hands that make
+              it.
+            </p>
+          </div>
+        </aside>
+        <section className="mashu-auth-content">
+          <a className="mashu-auth-brand" href="/">
+            ma-shu
+          </a>
+          <div className="mashu-auth-form">
+            <h1>
+              {mode === "signin"
+                ? "Welcome Back"
+                : mode === "signup"
+                  ? "Create Account"
+                  : "Reset Password"}
+            </h1>
+            <p>
+              {mode === "reset"
+                ? "Enter your email to recover your account"
+                : mode === "signup"
+                  ? "Create your account to discover considered clothing"
+                  : "Enter your email and password to access your account"}
+            </p>
+            <form onSubmit={submit}>
+              <fieldset disabled={busy}>
+                {mode === "signup" && (
+                  <div className="account-name-fields">
+                    <label>
+                      First name
+                      <input
+                        name="first_name"
+                        autoComplete="given-name"
+                        required
+                        placeholder="First name"
+                      />
+                    </label>
+                    <label>
+                      Last name
+                      <input
+                        name="last_name"
+                        autoComplete="family-name"
+                        required
+                        placeholder="Last name"
+                      />
+                    </label>
+                  </div>
+                )}
+                <label>
+                  Email
+                  <input
+                    type="email"
+                    autoComplete="email"
+                    required
+                    placeholder="Enter your email"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                  />
+                </label>
+                {mode !== "reset" && (
+                  <label>
+                    {mode === "signup" ? "Create password" : "Password"}
+                    <div className="mashu-password">
+                      <input
+                        type={visible ? "text" : "password"}
+                        autoComplete={
+                          mode === "signup"
+                            ? "new-password"
+                            : "current-password"
+                        }
+                        name="password"
+                        minLength={mode === "signup" ? 8 : undefined}
+                        required
+                        placeholder="Enter your password"
+                      />
+                      <button
+                        type="button"
+                        aria-label={visible ? "Hide password" : "Show password"}
+                        onClick={() => setVisible(!visible)}
+                      >
+                        <svg
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                        >
+                          <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7S2 12 2 12Z" />
+                          <circle cx="12" cy="12" r="3" />
+                        </svg>
+                      </button>
+                    </div>
+                  </label>
+                )}
+                {mode === "signup" && (
+                  <label>
+                    Confirm password
+                    <input
+                      type={visible ? "text" : "password"}
+                      name="confirm"
+                      autoComplete="new-password"
+                      required
+                      minLength={8}
+                      placeholder="Confirm your password"
+                    />
+                  </label>
+                )}
+                {mode !== "reset" && (
+                  <div className="mashu-auth-options">
+                    <label>
+                      <input
+                        type="checkbox"
+                        checked={remember}
+                        onChange={(e) => setRemember(e.target.checked)}
+                      />
+                      Remember me
+                    </label>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setMode("reset");
+                        setMessage("");
+                      }}
+                    >
+                      Forgot Password
+                    </button>
+                  </div>
+                )}
+                <button className="mashu-signin">
+                  {mode === "signin"
+                    ? "Sign In"
+                    : mode === "signup"
+                      ? "Sign Up"
+                      : "Send Reset Link"}
+                </button>
+                {mode !== "reset" && (
+                  <button
+                    type="button"
+                    className="mashu-google"
+                    onClick={googleSignIn}
+                  >
+                    <span>G</span> Sign In with Google
+                  </button>
+                )}
+                {message && (
+                  <p className="mashu-auth-message" role="status">
+                    {message} {signedIn && <a href="/">Continue shopping</a>}
+                  </p>
+                )}
+              </fieldset>
+            </form>
+          </div>
+          <p className="mashu-auth-switch">
+            {mode === "signin"
+              ? "Don’t have an account?"
+              : "Already have an account?"}{" "}
+            <button
+              onClick={() => {
+                setMode(mode === "signin" ? "signup" : "signin");
+                setMessage("");
+              }}
+            >
+              {mode === "signin" ? "Sign Up" : "Sign In"}
+            </button>
+          </p>
+        </section>
+      </div>
     </main>
   );
 }

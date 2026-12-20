@@ -10,6 +10,13 @@ const allowedOrigins = new Set([
 export default defineMiddlewares({
   routes: [
     {
+      matcher: "/openloop/customer",
+      method: "POST",
+      middlewares: [
+        authenticate("customer", ["bearer"], { allowUnregistered: true }),
+      ],
+    },
+    {
       matcher: "/admin/openloop*",
       bodyParser: { sizeLimit: "2mb" },
       middlewares: [authenticate("user", ["bearer", "session"])],

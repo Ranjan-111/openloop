@@ -4194,3 +4194,296 @@ html {
 [hidden] {
   display: none !important;
 }
+/* ma-shu storefront refinements. */
+.site-header {
+  border-bottom-width: 0.5px;
+}
+.compact-footer {
+  border-top-width: 0.5px;
+}
+.catalog-filters {
+  scrollbar-width: none;
+  overscroll-behavior-y: auto;
+}
+.catalog-filters::-webkit-scrollbar {
+  display: none;
+}
+.catalog-toolbar > div:first-child {
+  align-self: stretch;
+  border-right: 1px solid var(--line);
+}
+.textile-banner {
+  background:
+    linear-gradient(#19241f66, #19241f88),
+    url("/assets/article-3.webp") center/cover;
+  color: white;
+}
+.journal-page {
+  padding: 64px 6%;
+}
+.journal-page > h1 {
+  text-align: center;
+  font-size: 36px;
+}
+.journal-page > p {
+  text-align: center;
+  margin-top: 16px;
+  color: #777;
+}
+.journal-page .articles-section {
+  max-width: none;
+  margin: 64px 0;
+}
+.makers-story {
+  max-width: 800px;
+  margin: 64px auto;
+}
+.makers-story img {
+  width: 100%;
+  margin: 24px 0;
+}
+.mashu-auth {
+  min-height: 100dvh;
+  padding: 5vh 3vw;
+  background:
+    linear-gradient(#16130fb3, #16130fb3),
+    url("/assets/article-3.webp") center/cover fixed;
+}
+.mashu-auth-shell {
+  min-height: 90dvh;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  background: white;
+  padding: 8px;
+  border-radius: 48px;
+  overflow: hidden;
+}
+.mashu-auth-image {
+  border-radius: 40px;
+  padding: 50px;
+  color: white;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  background:
+    linear-gradient(#17130f22, #17130fa6),
+    url("/assets/article-1.webp") center/cover;
+}
+.mashu-auth-image > p {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  letter-spacing: 3px;
+  font-size: 13px;
+}
+.mashu-auth-image > p span {
+  height: 1px;
+  width: 120px;
+  background: #fff9;
+}
+.mashu-auth-image h2 {
+  font-family: Georgia, serif;
+  font-size: clamp(48px, 5vw, 90px);
+  line-height: 1;
+  font-weight: 400;
+  margin-bottom: 24px;
+}
+.mashu-auth-image div p {
+  max-width: 360px;
+  line-height: 1.8;
+  font-size: 14px;
+}
+.mashu-auth-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding: 36px 12%;
+  gap: 60px;
+}
+.mashu-auth-brand {
+  font-size: 28px;
+  letter-spacing: -1px;
+}
+.mashu-auth-form {
+  width: 100%;
+  max-width: 460px;
+}
+.mashu-auth-form h1 {
+  font-family: Georgia, serif;
+  font-size: clamp(32px, 3.3vw, 58px);
+  text-align: center;
+  letter-spacing: -1.5px;
+  line-height: 1.15;
+}
+.mashu-auth-form > p {
+  text-align: center;
+  margin: 16px -24px 48px;
+  font-size: 14px;
+}
+.mashu-auth-form form > label {
+  display: block;
+  font-size: 14px;
+  margin-bottom: 24px;
+}
+.mashu-auth-form input:not([type="checkbox"]) {
+  width: 100%;
+  border: 0;
+  background: #f5f6f8;
+  padding: 17px;
+  border-radius: 12px;
+  margin-top: 10px;
+  font-size: 13px;
+}
+.mashu-password {
+  position: relative;
+}
+.mashu-password input {
+  padding-right: 48px !important;
+}
+.mashu-password button {
+  position: absolute;
+  right: 16px;
+  top: 26px;
+}
+.mashu-password svg {
+  width: 20px;
+  height: 20px;
+  stroke-width: 1.3;
+}
+.mashu-auth-options {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12px;
+  margin: -10px 0 38px;
+  gap: 12px;
+}
+.mashu-auth-options label {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.mashu-signin,
+.mashu-google {
+  width: 100%;
+  padding: 16px;
+  border-radius: 12px;
+  font-size: 14px;
+}
+.mashu-signin {
+  background: black;
+  color: white;
+}
+.mashu-google {
+  border: 1px solid #e5e5e5;
+  margin-top: 12px;
+}
+.mashu-google span {
+  color: #4285f4;
+  font-weight: 700;
+  margin-right: 10px;
+}
+.mashu-auth-switch {
+  font-size: 13px;
+  text-align: center;
+}
+.mashu-auth-switch button {
+  font-weight: 600;
+}
+.mashu-auth-message {
+  font-size: 12px;
+  margin-top: 18px;
+  line-height: 1.6;
+}
+.mashu-auth-message a {
+  text-decoration: underline;
+}
+@media (max-width: 699px) {
+  .mashu-auth-shell {
+    grid-template-columns: 1fr;
+    border-radius: 28px;
+  }
+  .mashu-auth-image {
+    min-height: 280px;
+    padding: 28px;
+    border-radius: 22px;
+  }
+  .mashu-auth-image h2 {
+    font-size: 42px;
+    margin-top: 40px;
+  }
+  .mashu-auth-image h2 br {
+    display: none;
+  }
+  .mashu-auth-content {
+    padding: 30px 8%;
+    gap: 48px;
+  }
+}
+/* Edge-to-edge account layout, with the form first and textile panel right. */
+.mashu-auth {
+  padding: 0;
+  background: #fff;
+}
+.mashu-auth-shell {
+  min-height: 100dvh;
+  padding: 0;
+  border-radius: 0;
+}
+.mashu-auth-content {
+  grid-column: 1;
+  grid-row: 1;
+  padding: 42px 15% 32px;
+}
+.mashu-auth-image {
+  grid-column: 2;
+  grid-row: 1;
+  border-radius: 0;
+  padding: 50px;
+}
+.mashu-auth-form fieldset {
+  border: 0;
+  min-width: 0;
+  padding: 0;
+}
+.mashu-auth-form fieldset > label,
+.account-name-fields label {
+  display: block;
+  font-size: 14px;
+  margin-bottom: 24px;
+}
+.account-name-fields {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+.catalog-toolbar > div:first-child {
+  justify-self: start;
+  width: 132px;
+  margin-left: -48px;
+  padding-left: 48px;
+}
+@media (min-width: 700px) and (max-width: 1199px) {
+  .catalog-toolbar > div:first-child {
+    margin-left: -32px;
+    padding-left: 32px;
+    width: 116px;
+  }
+}
+@media (max-width: 699px) {
+  .mashu-auth-image {
+    grid-column: 1;
+    grid-row: 2;
+    min-height: 360px;
+  }
+  .mashu-auth-content {
+    padding: 32px 8%;
+    min-height: 100dvh;
+  }
+  .catalog-toolbar > div:first-child {
+    margin-left: -20px;
+    padding-left: 20px;
+    width: 90px;
+  }
+}

@@ -24,7 +24,15 @@ import Chat from "./chat";
 
 import { useCatalog } from "./commerce";
 
-const navigation = ["Home", "Men", "Women", "Shoes", "Journal", "About"];
+const navigation = [
+  "Home",
+  "Men",
+  "Women",
+  "Footwear",
+  "Journal",
+  "About",
+  "Account",
+];
 function Icon({
   name,
 }: {
@@ -144,7 +152,7 @@ function Newsletter({ featured = false }: { featured?: boolean }) {
       <p>
         {featured
           ? "Subscribe to receive updates and more"
-          : "Join our Mailing List to receive latest updates on our new arrivals and news from Openloop clothing."}
+          : "Join our Mailing List to receive latest updates on our new arrivals and news from ma-shu clothing."}
       </p>
       <label
         className="sr-only"
@@ -192,7 +200,7 @@ function InfoPanel({ title }: { title: string }) {
           }
         }}
       >
-        <p>Send a sample enquiry to the Openloop studio.</p>
+        <p>Send a sample enquiry to the ma-shu studio.</p>
         <label>
           Name
           <input name="name" required autoComplete="name" />
@@ -242,10 +250,10 @@ function InfoPanel({ title }: { title: string }) {
       <>
         <p>
           Explore our sample studio directory. These are fictional locations for
-          the Openloop demo.
+          the ma-shu demo.
         </p>
         {[
-          "New Delhi · Openloop Studio",
+          "New Delhi · ma-shu Studio",
           "Mumbai · Design Room",
           "Bengaluru · Material Library",
         ].map((place) => (
@@ -253,7 +261,7 @@ function InfoPanel({ title }: { title: string }) {
             <summary>{place}</summary>
             <p>By appointment · Monday–Saturday, 11 am–6 pm (sample hours).</p>
             <a className="text-link" href="/about/">
-              About Openloop
+              About ma-shu
             </a>
           </details>
         ))}
@@ -280,7 +288,7 @@ function InfoPanel({ title }: { title: string }) {
   return (
     <>
       <p>
-        Openloop is a local demonstration storefront. Products, stock, reviews,
+        ma-shu is a local demonstration storefront. Products, stock, reviews,
         order status, and studio details are sample data. No payment is
         processed and no physical goods are supplied.
       </p>
@@ -303,7 +311,7 @@ function AboutContent() {
       <h1>About us</h1>
       <div className="about-prose">
         <p>
-          Craftsmanship lies at the heart of Openloop. Our collection explores
+          Craftsmanship lies at the heart of ma-shu. Our collection explores
           natural cotton, expressive textures, and the quiet beauty of clothes
           made with care. Drawing inspiration from hand spinning, handloom
           weaving, hand painting, tie-dyeing, and quilting, we imagine a
@@ -316,10 +324,10 @@ function AboutContent() {
         <p>
           The communities behind craft preserve a language passed between
           generations. A spinning wheel, a loom, and a kitchen can share the
-          same space; making is part of daily life. Our vision for Openloop
-          begins with respect for that connection. We are interested in the
-          knowledge carried by materials and in the possibilities that emerge
-          when traditional ideas meet a contemporary point of view. This
+          same space; making is part of daily life. Our vision for ma-shu begins
+          with respect for that connection. We are interested in the knowledge
+          carried by materials and in the possibilities that emerge when
+          traditional ideas meet a contemporary point of view. This
           demonstration collection brings those interests together through an
           edit of shirts, outerwear, relaxed trousers, and textiles for the
           home.
@@ -328,7 +336,7 @@ function AboutContent() {
           The moment we put on clothing, we become part of a larger story. Cloth
           connects our bodies and minds to the people who imagine, shape, and
           finish it. It also connects us to the environments from which
-          materials come. At Openloop, we want to ask thoughtful questions about
+          materials come. At ma-shu, we want to ask thoughtful questions about
           those relationships and make room for a slower, more personal approach
           to getting dressed. We are drawn to clothes that are easy to wear,
           interesting to touch, and worth returning to.
@@ -341,9 +349,9 @@ function AboutContent() {
           pieces.
         </p>
         <p>
-          Openloop is an independent concept for considered clothing and
-          textiles. This storefront uses sample products and editorial content
-          to explore the experience of discovering a collection.
+          ma-shu is an independent concept for considered clothing and textiles.
+          This storefront uses sample products and editorial content to explore
+          the experience of discovering a collection.
         </p>
         <p>
           Our imagined studio brings together design, material exploration, and
@@ -354,11 +362,11 @@ function AboutContent() {
           <p>Contact for more details:</p>
           <p>
             Press related queries:{" "}
-            <span className="text-link">press@openloop.example</span>
+            <span className="text-link">press@ma-shu.example</span>
           </p>
           <p>
             Sale related queries:{" "}
-            <span className="text-link">hello@openloop.example</span>
+            <span className="text-link">hello@ma-shu.example</span>
           </p>
           <p>Sample contact details for this demo.</p>
         </div>
@@ -379,7 +387,8 @@ export default function Storefront({
     | "product"
     | "wishlist"
     | "checkout"
-    | "orders";
+    | "orders"
+    | "journal";
   collection?: string;
   productSlug?: string;
 }) {
@@ -690,10 +699,12 @@ export default function Storefront({
     setPanel("Product details");
   }
   function destination(label: string) {
+    if (/account/i.test(label)) return "/account/login/";
+    if (/footwear/i.test(label)) return collectionHref("Shoes");
     if (/about/i.test(label)) return "/about/";
     if (/track orders/i.test(label)) return "/orders/";
     if (/login|register/i.test(label)) return "/account/login/";
-    if (/journal|news/i.test(label)) return "/#journal";
+    if (/journal|news/i.test(label)) return "/journal/";
     return collectionHref(label);
   }
 
@@ -704,8 +715,14 @@ export default function Storefront({
       </a>
       <header
         ref={header}
-        className={`site-header ${headerHidden && !panel && !menu ? "header-hidden" : ""} ${atTop ? "" : "past-top"}`}
-        onFocus={() => setHeaderHidden(false)}
+        className={`site-header ${headerHidden && !menu ? "header-hidden" : ""} ${atTop ? "" : "past-top"}`}
+        onFocus={(event) => {
+          if (
+            event.target.matches(":focus-visible") &&
+            event.target.closest(".desktop-nav")
+          )
+            setHeaderHidden(false);
+        }}
         onMouseLeave={() => setMenu(null)}
         onKeyDown={(event) => {
           if (event.key === "Escape") setMenu(null);
@@ -743,33 +760,10 @@ export default function Storefront({
           >
             <Icon name={menu ? "close" : "menu"} />
           </button>
-          <a
-            className="brand openloop-brand"
-            href="/"
-            aria-label="Openloop home"
-          >
-            openloop<span>®</span>
+          <a className="brand openloop-brand" href="/" aria-label="ma-shu home">
+            ma-shu<span>®</span>
           </a>
           <div className="header-actions flex items-center">
-            <a
-              className="icon-button wishlist-link"
-              href="/wishlist/"
-              aria-label={`Wishlist, ${wishlist.length} items`}
-            >
-              <HeartIcon />
-              {wishlist.length > 0 && (
-                <span className="cart-count">{wishlist.length}</span>
-              )}
-            </a>
-            <button
-              className="icon-button account-button"
-              aria-label="Account"
-              onClick={() => {
-                window.location.href = "/account/login";
-              }}
-            >
-              <Icon name="user" />
-            </button>
             <button
               className="icon-button"
               aria-label="Search"
@@ -781,6 +775,17 @@ export default function Storefront({
             >
               <Icon name="search" />
             </button>
+
+            <a
+              className="icon-button wishlist-link"
+              href="/wishlist/"
+              aria-label={`Wishlist, ${wishlist.length} items`}
+            >
+              <HeartIcon />
+              {wishlist.length > 0 && (
+                <span className="cart-count">{wishlist.length}</span>
+              )}
+            </a>
             <button
               className="icon-button"
               aria-label="Shopping bag"
@@ -798,18 +803,26 @@ export default function Storefront({
                 key={item}
                 href={item === "Home" ? "/" : destination(item)}
                 onMouseEnter={() =>
-                  setMenu(item === "Home" || item === "About" ? null : item)
+                  setMenu(
+                    ["Home", "About", "Account", "Footwear"].includes(item)
+                      ? null
+                      : item,
+                  )
                 }
                 onFocus={() =>
-                  setMenu(item === "Home" || item === "About" ? null : item)
+                  setMenu(
+                    ["Home", "About", "Account", "Footwear"].includes(item)
+                      ? null
+                      : item,
+                  )
                 }
                 aria-expanded={
-                  item !== "Home" && item !== "About"
+                  !["Home", "About", "Account", "Footwear"].includes(item)
                     ? menu === item
                     : undefined
                 }
                 aria-controls={
-                  item !== "Home" && item !== "About"
+                  !["Home", "About", "Account", "Footwear"].includes(item)
                     ? "navigation-menu"
                     : undefined
                 }
@@ -908,7 +921,7 @@ export default function Storefront({
                         ))}
                       </div>
                     </>
-                  ) : menu === "Shoes" ? (
+                  ) : menu === "Footwear" ? (
                     <div>
                       <p>Shoes</p>
                       {["Men", "Women", "View All"].map((item) => (
@@ -942,7 +955,7 @@ export default function Storefront({
                       <p>Journal</p>
                       {["News", "Meet the Makers"].map((item) => (
                         <a
-                          href="/#journal"
+                          href="/journal/"
                           key={item}
                           onClick={() => setMenu(null)}
                         >
@@ -1058,6 +1071,51 @@ export default function Storefront({
               setOrderNote("");
             }}
           />
+        ) : view === "journal" ? (
+          <div className="journal-page">
+            <h1>Journal</h1>
+            <p>News, textiles and the people behind them.</p>{" "}
+            <section id="journal" className="articles-section">
+              <h2>Featured Articles</h2>
+              <div className="article-grid grid md:grid-cols-3">
+                {content.articles.map((article) => (
+                  <article key={article.title}>
+                    <button
+                      className="article-image"
+                      onClick={() => setPanel(article.title)}
+                    >
+                      <img
+                        src={article.image}
+                        alt={article.title}
+                        width="1000"
+                        height="800"
+                        loading="lazy"
+                      />
+                    </button>
+                    <h3>{article.title}</h3>
+                    <p>{article.excerpt}</p>
+                    <button
+                      className="text-link"
+                      onClick={() => setPanel(article.title)}
+                    >
+                      Read more
+                    </button>
+                  </article>
+                ))}
+              </div>
+            </section>
+            <section className="makers-story">
+              <h2>Meet the Makers</h2>
+              <img
+                src="/assets/article-2.webp"
+                alt="Handwoven cotton clothing in India"
+              />
+              <p>
+                Discover the hands behind the cloth: spinners, weavers and
+                makers carrying India’s textile traditions forward.
+              </p>
+            </section>
+          </div>
         ) : view === "orders" ? (
           <OrdersPage />
         ) : (
@@ -1374,7 +1432,7 @@ export default function Storefront({
       <footer id="about" className="compact-footer">
         <div>
           <a className="footer-brand" href="/">
-            openloop
+            ma-shu
           </a>
           <p>Considered clothing. Independent brands.</p>
         </div>
@@ -1383,10 +1441,10 @@ export default function Storefront({
           <a href="/orders/">Track orders</a>
           <button onClick={() => setPanel("Contact Us")}>Contact</button>
           <button onClick={() => setPanel("Privacy & Policy")}>Privacy</button>
-          <a href="/brands/onboard/">Sell with Openloop</a>
+          <a href="/brands/onboard/">Sell with ma-shu</a>
           <a href="/admin/">Admin</a>
         </nav>
-        <p className="copyright">© 2026 Openloop</p>
+        <p className="copyright">© 2026 ma-shu</p>
       </footer>
       <Chat open={chatOpen} onOpenChange={setChatOpen} />
 
@@ -1609,7 +1667,7 @@ export default function Storefront({
                                   item === "About us"
                                     ? "/about"
                                     : item === "Journal"
-                                      ? "/#journal"
+                                      ? "/journal/"
                                       : "/account/login"
                                 }
                                 onClick={() => setPanel(null)}
@@ -1778,7 +1836,7 @@ export default function Storefront({
                   />
                   <p>{a.excerpt}</p>
                   <p>
-                    In this Openloop editorial preview, we explore the
+                    In this ma-shu editorial preview, we explore the
                     relationship between everyday objects and the skills that
                     bring them to life. Texture, colour, and the small marks of
                     making offer a way to see familiar materials with fresh

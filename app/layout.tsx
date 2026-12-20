@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Openloop",
+  title: "ma-shu",
   description: "Clothing, textiles, and stories rooted in Indian craft.",
 };
 

@@ -12,7 +12,7 @@ export async function generateMetadata({
 }) {
   const { slug } = await params;
   return {
-    title: `${catalog.find((product) => product.slug === slug)?.name || "Product"} | Openloop`,
+    title: `${catalog.find((product) => product.slug === slug)?.name || "Product"} | ma-shu`,
   };
 }
 export default async function Product({

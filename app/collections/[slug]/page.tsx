@@ -10,7 +10,7 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  return { title: `${slug.replace(/-/g, " ")} | Openloop` };
+  return { title: `${slug.replace(/-/g, " ")} | ma-shu` };
 }
 export default async function Collection({
   params,

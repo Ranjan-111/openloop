@@ -1,4 +1,4 @@
-# Openloop marketplace
+# ma-shu marketplace
 
 A Next.js + React + TypeScript + Tailwind storefront with a Medusa commerce backend, Mercur marketplace workflows, and PostgreSQL persistence. Local images and fonts remain in `public/assets/`. Authored source stays readable; production builds minify the output.
 
@@ -44,7 +44,7 @@ The compact logo row stays visible. Desktop navigation hides on downward scrolli
 
 Search initially shows only its input; typing reveals suggestions/results. Shared collection templates provide filters, sorting, pagination, and wishlist. Product pages and quick-buy include alternate images, galleries, size selection, size guides, makers/details/care panels, and cart actions. Cart quantities, gift wrapping, notes, discounts, checkout, and saved receipt lookup work with sample data.
 
-Customer sign-in remains a demo email/code flow (`123456`) or guest session. Chat uses local deterministic responses. Newsletter and contact forms save locally. These flows do not send emails or provide live customer authentication/support. There is no live ONDC network registration, settlement, tax/shipping calculation, or payment gateway integration. Local event bus, locks, and cache are in memory; production needs durable infrastructure, deployment hardening, real customer identity, and payment/shipping providers.
+Customer sign-in and sign-up now use local Medusa email/password authentication, with named customer profiles and optional persistent JWT sessions. The edge-to-edge account screen places the form left and textile image right. Password recovery email is not configured. Chat uses local deterministic responses. Newsletter and contact forms save locally. These flows do not send emails or provide live customer authentication/support. There is no live ONDC network registration, settlement, tax/shipping calculation, or payment gateway integration. Local event bus, locks, and cache are in memory; production needs durable infrastructure, deployment hardening, real customer identity, and payment/shipping providers.
 
 ## Source and verification
 
@@ -66,3 +66,11 @@ npm run test:marketplace
 The marketplace check requires the backend running. It exercises unauthorized admin rejection, sign-in, pending-brand visibility, approval, product/offer creation, price/stock updates, discounts, two-seller split checkout, and idempotent completion. It keeps named demo fixtures and drafts the test product afterward. Browser verification covers the live catalog/admin, category destinations, and downward/upward/top-only header behavior. Earlier checks cover filters, wishlist, quick-buy, galleries, size guide, cart, checkout, and chat.
 
 Original extractions remain backed up outside this project as `../9-11-original-extraction.tar.gz` and `../openloop-more-pages-original.tar.gz`. Original trackers, Shopify runtime, and active original-business navigation were removed. The homepage film reuses local campaign footage and gift-wrapping art is an approximation.
+
+The ma-shu header uses Footwear and Account links, with Search / Wishlist / Cart actions. Journal has its own `/journal/` page. Filter scrollbars are hidden, scrolling chains to the page at the ends, and the filter trigger hides while its sidebar is open. Existing internal storage keys and database IDs retain their original prefixes to preserve saved data.
+
+## Local customer authentication
+
+Run `npm run dev:full` for the storefront and local Medusa server. Sign-up requires first and last name, email, password (at least 8 characters), and password confirmation. Medusa handles password storage and validation; the frontend never persists passwords. Customer and admin tokens use separate storage keys. `node scripts/check-customer-auth.mjs` verifies real registration/profile creation, login/session retrieval, and wrong-password rejection using a generated local test account.
+
+Google OAuth is implemented but requires your own Web application OAuth client. Set `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` only in ignored `backend/.env`, following `backend/.env.example`, then restart Medusa. Configure the authorized origin `http://127.0.0.1:3000` and exact redirect URI `http://127.0.0.1:3000/account/login/`. Add test users in Google Cloud if the consent screen is in testing. Use the same 127.0.0.1 origin throughout this flow. Medusa validates the Google callback and creates a customer from Google's verified profile; the frontend refreshes the token afterward. Google sign-in cannot be completed or end-to-end tested until those credentials are configured. No Render deployment changes are required for this local workflow.
