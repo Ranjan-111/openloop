@@ -1,5 +1,7 @@
 "use client";
 
+import { informationPages } from "./site-content";
+import Footer from "./footer";
 import { useEffect, useMemo, useRef, useState } from "react";
 
 import {
@@ -305,6 +307,72 @@ function InfoPanel({ title }: { title: string }) {
   );
 }
 
+function PrivacyContent() {
+  return (
+    <section className="about-page">
+      <h1>Privacy policy</h1>
+      <div className="about-prose">
+        <p>
+          This policy describes how the ma-shu local storefront handles
+          information when you browse, create an account, save addresses or
+          place a demonstration order.
+        </p>
+        <h2>Information you provide</h2>
+        <p>
+          Account information includes your name, email and phone number. Saved
+          profiles and addresses may include delivery details and optional date
+          of birth and gender. Order records contain the items, delivery details
+          and order status. Avoid entering sensitive identity or payment
+          information into this local demonstration.
+        </p>
+        <h2>How information is used</h2>
+        <p>
+          We use these details to authenticate your account, display your
+          profile and orders, save delivery addresses and prefill checkout. Demo
+          checkout does not collect card details or charge a real payment.
+        </p>
+        <h2>Sign-in and storage</h2>
+        <p>
+          Medusa stores customer profiles, authentication records, addresses and
+          orders in the configured PostgreSQL database. Password authentication
+          is handled by Medusa. If you choose Google sign-in, Google supplies
+          your verified email and basic profile information. Google also handles
+          information under its own privacy policy.
+        </p>
+        <p>
+          The browser stores session tokens, cart and wishlist preferences, and
+          local demo receipts. Choosing Remember me retains the sign-in token in
+          local storage; otherwise it uses session storage. Signing out clears
+          customer tokens from this browser. Clearing browser storage does not
+          delete database records.
+        </p>
+        <h2>Services and sharing</h2>
+        <p>
+          This version runs locally, with Google used for optional sign-in. It
+          does not submit buyer registration to ONDC or book real shipments. The
+          storefront does not include the original extracted site's advertising
+          trackers. Any future hosted deployment or new provider will require
+          this policy to be reviewed.
+        </p>
+        <h2>Your choices</h2>
+        <p>
+          You can edit your profile, remove saved addresses and sign out from
+          Account. Date of birth and gender are optional. Contact the storefront
+          operator for requests to access or delete account and order records;
+          account deletion is not currently available through this interface.
+        </p>
+        <h2>Local demonstration</h2>
+        <p>
+          This notice describes the current implementation. Before offering the
+          service publicly, the operator must add their legal identity, real
+          privacy contact details, retention periods and any provider-specific
+          disclosures.
+        </p>
+      </div>
+    </section>
+  );
+}
+
 function AboutContent() {
   return (
     <section className="about-page">
@@ -379,10 +447,13 @@ export default function Storefront({
   view = "home",
   collection = "all",
   productSlug = "",
+  informationSlug = "",
 }: {
   view?:
     | "home"
     | "about"
+    | "privacy"
+    | "information"
     | "listing"
     | "product"
     | "wishlist"
@@ -391,6 +462,7 @@ export default function Storefront({
     | "journal";
   collection?: string;
   productSlug?: string;
+  informationSlug?: string;
 }) {
   const { products: catalog, ready: catalogReady } = useCatalog();
   const [customSlug, setCustomSlug] = useState("");
@@ -411,6 +483,25 @@ export default function Storefront({
   const [announcement, setAnnouncement] = useState(0);
   const [lookIndex, setLookIndex] = useState(0);
   const [productIndex, setProductIndex] = useState(0);
+  const [customerLoggedIn, setCustomerLoggedIn] = useState<boolean | null>(
+    null,
+  );
+  useEffect(() => {
+    import("./customer-auth")
+      .then(async ({ customerClient }) => {
+        const persistent = Boolean(
+          localStorage.getItem("ma-shu-customer-token"),
+        );
+        if (!persistent && !sessionStorage.getItem("ma-shu-customer-token")) {
+          setCustomerLoggedIn(false);
+          return;
+        }
+        const { client } = await customerClient(persistent);
+        await client.store.customer.retrieve();
+        setCustomerLoggedIn(true);
+      })
+      .catch(() => setCustomerLoggedIn(false));
+  }, []);
   const [menu, setMenu] = useState<string | null>(null);
   const [atTop, setAtTop] = useState(true);
   const [headerHidden, setHeaderHidden] = useState(false);
@@ -537,12 +628,21 @@ export default function Storefront({
 
   useEffect(() => {
     let previousY = window.scrollY;
+    let previousHeight = document.documentElement.scrollHeight;
     let accumulated = 0;
     function onScroll() {
       const currentY = Math.max(0, window.scrollY);
       const delta = currentY - previousY;
+      const height = document.documentElement.scrollHeight;
+      const layoutChanged = Math.abs(height - previousHeight) > 0.5;
       previousY = currentY;
+      previousHeight = height;
       setAtTop(currentY <= 1);
+      // Collapsing the header can clamp scrollY at the bottom. That is layout, not an upward scroll.
+      if (layoutChanged) {
+        accumulated = 0;
+        return;
+      }
       if (
         panel ||
         menu ||
@@ -561,10 +661,18 @@ export default function Storefront({
       )
         setHeaderHidden(true);
     }
+    function syncLayout() {
+      previousY = window.scrollY;
+      previousHeight = document.documentElement.scrollHeight;
+      accumulated = 0;
+    }
+    const element = header.current;
     setAtTop(window.scrollY <= 1);
     window.addEventListener("scroll", onScroll, { passive: true });
+    element?.addEventListener("transitionend", syncLayout);
     return () => {
       window.removeEventListener("scroll", onScroll);
+      element?.removeEventListener("transitionend", syncLayout);
     };
   }, [panel, menu]);
   useEffect(() => {
@@ -699,7 +807,7 @@ export default function Storefront({
     setPanel("Product details");
   }
   function destination(label: string) {
-    if (/account/i.test(label)) return "/account/login/";
+    if (/account/i.test(label)) return "/account/";
     if (/footwear/i.test(label)) return collectionHref("Shoes");
     if (/about/i.test(label)) return "/about/";
     if (/track orders/i.test(label)) return "/orders/";
@@ -715,7 +823,7 @@ export default function Storefront({
       </a>
       <header
         ref={header}
-        className={`site-header ${headerHidden && !menu ? "header-hidden" : ""} ${atTop ? "" : "past-top"}`}
+        className={`site-header ${view !== "home" && headerHidden && !menu ? "header-hidden" : ""} ${atTop ? "" : "past-top"}`}
         onFocus={(event) => {
           if (
             event.target.matches(":focus-visible") &&
@@ -751,7 +859,7 @@ export default function Storefront({
             <Chevron />
           </button>
         </div>
-        <div className="header-main">
+        <div className="header-main" onMouseEnter={() => setMenu(null)}>
           <button
             className="icon-button mobile-menu"
             aria-label="Open navigation"
@@ -800,29 +908,20 @@ export default function Storefront({
           <nav className="desktop-nav" aria-label="Main navigation">
             {navigation.map((item) => (
               <a
+                data-nav={item}
                 key={item}
                 href={item === "Home" ? "/" : destination(item)}
                 onMouseEnter={() =>
-                  setMenu(
-                    ["Home", "About", "Account", "Footwear"].includes(item)
-                      ? null
-                      : item,
-                  )
+                  setMenu(["Home", "About"].includes(item) ? null : item)
                 }
                 onFocus={() =>
-                  setMenu(
-                    ["Home", "About", "Account", "Footwear"].includes(item)
-                      ? null
-                      : item,
-                  )
+                  setMenu(["Home", "About"].includes(item) ? null : item)
                 }
                 aria-expanded={
-                  !["Home", "About", "Account", "Footwear"].includes(item)
-                    ? menu === item
-                    : undefined
+                  !["Home", "About"].includes(item) ? menu === item : undefined
                 }
                 aria-controls={
-                  !["Home", "About", "Account", "Footwear"].includes(item)
+                  !["Home", "About"].includes(item)
                     ? "navigation-menu"
                     : undefined
                 }
@@ -835,7 +934,22 @@ export default function Storefront({
         {menu && (
           <div
             id="navigation-menu"
-            className={`mega-menu ${menu === "mobile" ? "mobile-navigation" : ""}`}
+            className={`mega-menu ${["Journal", "Account"].includes(menu) ? "compact-nav-menu" : ""} ${menu === "mobile" ? "mobile-navigation" : ""}`}
+            style={
+              ["Journal", "Account"].includes(menu)
+                ? {
+                    left: Math.max(
+                      12,
+                      Math.min(
+                        header.current
+                          ?.querySelector(`[data-nav="${menu}"]`)
+                          ?.getBoundingClientRect().left || 12,
+                        window.innerWidth - 262,
+                      ),
+                    ),
+                  }
+                : undefined
+            }
           >
             {menu === "mobile" ? (
               navigation.map((item) => (
@@ -921,21 +1035,46 @@ export default function Storefront({
                         ))}
                       </div>
                     </>
+                  ) : menu === "Account" ? (
+                    <div>
+                      <p>Account</p>
+                      {(customerLoggedIn === null
+                        ? []
+                        : customerLoggedIn
+                          ? [
+                              ["Profile", "/account/"],
+                              ["My orders", "/account/orders/"],
+                              ["Saved addresses", "/account/#addresses"],
+                            ]
+                          : [
+                              ["Login", "/account/login/"],
+                              ["Register", "/account/login/?mode=signup"],
+                            ]
+                      ).map(([label, href]) => (
+                        <a key={label} href={href}>
+                          {label}
+                        </a>
+                      ))}
+                    </div>
                   ) : menu === "Footwear" ? (
                     <div>
-                      <p>Shoes</p>
-                      {["Men", "Women", "View All"].map((item) => (
+                      <p>Footwear</p>
+                      {[
+                        "Loafers",
+                        "Sneakers",
+                        "Sandals",
+                        "View all footwear",
+                      ].map((item) => (
                         <a
                           key={item}
-                          href={collectionHref(
-                            "Shoes",
-                            item === "View All" ? "" : item,
-                          )}
+                          href={
+                            item === "View all footwear"
+                              ? collectionHref("Shoes")
+                              : `/search/?q=${encodeURIComponent(item)}`
+                          }
                           onClick={() => setMenu(null)}
                         >
-                          {item === "View All"
-                            ? "View all shoes"
-                            : `${item}’s shoes`}
+                          {item}
                         </a>
                       ))}
                     </div>
@@ -1031,7 +1170,28 @@ export default function Storefront({
       </header>
 
       <main id="main">
-        {view === "about" ? (
+        {view === "information" && informationPages[informationSlug] ? (
+          <section className="about-page">
+            <h1>{informationPages[informationSlug].title}</h1>
+            <div className="about-prose">
+              {informationPages[informationSlug].sections.map(
+                ([title, text]) => (
+                  <div key={title}>
+                    <h2>{title}</h2>
+                    <p>{text}</p>
+                  </div>
+                ),
+              )}
+              {informationSlug === "contact-support" && (
+                <a className="text-link" href="/account/orders/">
+                  Open My Orders
+                </a>
+              )}
+            </div>
+          </section>
+        ) : view === "privacy" ? (
+          <PrivacyContent />
+        ) : view === "about" ? (
           <AboutContent />
         ) : view === "listing" || view === "wishlist" ? (
           <CatalogPage
@@ -1429,23 +1589,7 @@ export default function Storefront({
         )}
       </main>
 
-      <footer id="about" className="compact-footer">
-        <div>
-          <a className="footer-brand" href="/">
-            ma-shu
-          </a>
-          <p>Considered clothing. Independent brands.</p>
-        </div>
-        <nav aria-label="Footer">
-          <a href="/about/">About</a>
-          <a href="/orders/">Track orders</a>
-          <button onClick={() => setPanel("Contact Us")}>Contact</button>
-          <button onClick={() => setPanel("Privacy & Policy")}>Privacy</button>
-          <a href="/brands/onboard/">Sell with ma-shu</a>
-          <a href="/admin/">Admin</a>
-        </nav>
-        <p className="copyright">© 2026 ma-shu</p>
-      </footer>
+      <Footer />
       <Chat open={chatOpen} onOpenChange={setChatOpen} />
 
       <dialog

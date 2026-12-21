@@ -80,10 +80,12 @@ export async function POST(req: MedusaRequest, res: MedusaResponse) {
       region_id: settings.regionId,
       sales_channel_id: store.default_sales_channel_id,
       email: customer.email,
+      customer_id: (req as any).auth_context?.actor_id,
       shipping_address: {
         first_name: customer.name,
         address_1: customer.address,
         city: customer.city,
+        phone: customer.phone || "",
         postal_code: customer.postal,
         country_code: "in",
       },

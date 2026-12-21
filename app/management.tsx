@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, type FormEvent } from "react";
+import OrderRequests from "./order-requests";
 import { catalog, money, productHref, slugify } from "./catalog";
 import {
   notifyCommerce,
@@ -404,7 +405,7 @@ export default function Management({
       <div className="management">
         <header className="management-header">
           <a className="management-logo" href="/">
-            openloop
+            ma-shu
           </a>
           <span>Marketplace administration</span>
         </header>
@@ -499,7 +500,7 @@ export default function Management({
     <div className="management">
       <header className="management-header">
         <a href="/" className="management-logo">
-          openloop
+          ma-shu
         </a>
         <span>
           {onboarding ? "Brand partners" : "Admin portal"} ·{" "}
@@ -542,7 +543,7 @@ export default function Management({
             </>
           ) : (
             <>
-              {["Products", "Brands"].map((value) => (
+              {["Products", "Brands", "Returns & exchanges"].map((value) => (
                 <button
                   key={value}
                   aria-current={tab === value ? "page" : undefined}
@@ -577,25 +578,29 @@ export default function Management({
           <div className="management-title">
             <div>
               <p className="management-eyebrow">
-                OPENLOOP / {onboarding ? "PARTNERS" : "WORKSPACE"}
+                ma-shu / {onboarding ? "PARTNERS" : "WORKSPACE"}
               </p>
               <h1>
                 {onboarding
                   ? "Bring your brand to ma-shu"
                   : tab === "Products"
                     ? "Your product workspace"
-                    : "Brand applications"}
+                    : tab === "Brands"
+                      ? "Brand applications"
+                      : "Returns & exchanges"}
               </h1>
               <p>
                 {onboarding
                   ? "An independent storefront, a shared marketplace. Start with your brand’s story."
                   : tab === "Products"
                     ? "Add products, manage availability, and publish to the store."
-                    : "Review new partners before making their products available."}
+                    : tab === "Brands"
+                      ? "Review new partners before making their products available."
+                      : "Review customer requests and share your decision."}
               </p>
             </div>
           </div>
-          {!onboarding && (
+          {!onboarding && tab !== "Returns & exchanges" && (
             <div className="management-stats">
               <div>
                 <span>Added products</span>
@@ -917,6 +922,8 @@ export default function Management({
                   ))}
               </section>
             </>
+          ) : tab === "Returns & exchanges" ? (
+            <OrderRequests />
           ) : tab === "Brands" ? (
             <section className="management-card">
               <h2>Partner review</h2>

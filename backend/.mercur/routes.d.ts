@@ -528,7 +528,9 @@ export type Routes = {
                 subscribe: typeof import("@medusajs/medusa/api/admin/workflows-executions/[workflow_id]/subscribe/route");
             };
         };
-        openloop: typeof import("../src/api/admin/openloop/route");
+        openloop: typeof import("../src/api/admin/openloop/route") & {
+            requests: typeof import("../src/api/admin/openloop/requests/route");
+        };
     };
     auth: {
         $actorType: {
@@ -1005,6 +1007,11 @@ export type Routes = {
         checkout: typeof import("../src/api/openloop/checkout/route");
         customer: typeof import("../src/api/openloop/customer/route");
         onboard: typeof import("../src/api/openloop/onboard/route");
+        orders: {
+            cancel: typeof import("../src/api/openloop/orders/cancel/route");
+            invoice: typeof import("../src/api/openloop/orders/invoice/route");
+            request: typeof import("../src/api/openloop/orders/request/route");
+        };
         status: typeof import("../src/api/openloop/status/route");
     };
 };

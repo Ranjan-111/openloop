@@ -10,11 +10,21 @@ export default function AccountPage() {
   const [message, setMessage] = useState("");
   const [remember, setRemember] = useState(false);
   const [busy, setBusy] = useState(false);
-  const [signedIn, setSignedIn] = useState(false);
   const callbackStarted = useRef(false);
   useEffect(() => {
     const params = new URLSearchParams(location.search);
-    if (!params.has("code") && !params.has("error")) return;
+    if (params.get("mode") === "signup") setMode("signup");
+    if (!params.has("code") && !params.has("error")) {
+      const persistent = Boolean(localStorage.getItem("ma-shu-customer-token"));
+      if (persistent || sessionStorage.getItem("ma-shu-customer-token")) {
+        setBusy(true);
+        customerClient(persistent)
+          .then(({ client }) => client.store.customer.retrieve())
+          .then(() => location.replace("/account/"))
+          .catch(() => setBusy(false));
+      }
+      return;
+    }
     if (callbackStarted.current) return;
     callbackStarted.current = true;
     const persistent =
@@ -32,8 +42,7 @@ export default function AccountPage() {
         await client.client.fetch("/openloop/customer", { method: "POST" });
         await client.auth.refresh();
         await saveCustomer(client, persistent);
-        setSignedIn(true);
-        setMessage("You’re signed in.");
+        location.replace("/");
       })
       .catch((error) => setMessage(error.message))
       .finally(() => {
@@ -65,7 +74,6 @@ export default function AccountPage() {
   async function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setMessage("");
-    setSignedIn(false);
     if (mode === "reset") {
       setMessage(
         "Password recovery email is not configured for local testing.",
@@ -94,10 +102,7 @@ export default function AccountPage() {
       }
       await client.auth.login("customer", "emailpass", { email, password });
       await saveCustomer(client, remember);
-      setSignedIn(true);
-      setMessage(
-        mode === "signup" ? "Your account is ready." : "You’re signed in.",
-      );
+      location.replace("/");
     } catch (error) {
       setMessage(error instanceof Error ? error.message : "Unable to sign in.");
     } finally {
@@ -108,24 +113,10 @@ export default function AccountPage() {
   return (
     <main className="mashu-auth">
       <div className="mashu-auth-shell">
-        <aside className="mashu-auth-image">
-          <p>
-            A THREAD OF TRADITION <span />
-          </p>
-          <div>
-            <h2>
-              Woven
-              <br />
-              With Care.
-              <br />
-              Made For You.
-            </h2>
-            <p>
-              Discover clothing shaped by craft, culture and the hands that make
-              it.
-            </p>
-          </div>
-        </aside>
+        <aside
+          className="mashu-auth-image"
+          aria-label="Handcrafted Indian textile"
+        />
         <section className="mashu-auth-content">
           <a className="mashu-auth-brand" href="/">
             ma-shu
@@ -265,7 +256,7 @@ export default function AccountPage() {
                 )}
                 {message && (
                   <p className="mashu-auth-message" role="status">
-                    {message} {signedIn && <a href="/">Continue shopping</a>}
+                    {message}
                   </p>
                 )}
               </fieldset>

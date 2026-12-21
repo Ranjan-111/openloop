@@ -1846,6 +1846,7 @@ export function collectionHref(label: string, gender = "") {
 export const collectionSlugs = [
   ...new Set([
     "all",
+    "new-arrivals",
     "men",
     "women",
     "home-kitchen",

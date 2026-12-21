@@ -1399,7 +1399,7 @@ dialog.cart-drawer {
 }
 
 .about-page {
-  padding: 12px 24px 64px;
+  padding: 72px 24px 112px;
   border-bottom: 1px solid #ddd;
 }
 .about-page > h1 {
@@ -1720,7 +1720,7 @@ dialog.cart-drawer {
     padding: 20px 22px;
   }
   .about-page {
-    padding: 28px 24px 40px;
+    padding: 48px 24px 72px;
   }
   .about-page > h1 {
     font-size: 24px;
@@ -4485,5 +4485,430 @@ html {
     margin-left: -20px;
     padding-left: 20px;
     width: 90px;
+  }
+}
+.customer-profile {
+  max-width: 1000px;
+  margin: auto;
+  padding: 40px 24px 80px;
+  min-height: 100dvh;
+}
+.customer-profile header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 60px;
+}
+.customer-profile section {
+  max-width: 640px;
+  margin: auto;
+}
+.customer-profile h1 {
+  font-family: Georgia, serif;
+  font-size: 40px;
+  margin-bottom: 32px;
+}
+.customer-profile dl > div {
+  padding: 16px 0;
+  border-bottom: 1px solid #eee;
+}
+.customer-profile dt {
+  color: #888;
+  font-size: 12px;
+  margin-bottom: 8px;
+}
+.customer-profile dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.customer-profile button {
+  margin-top: 24px;
+}
+.customer-profile fieldset {
+  border: 0;
+  padding: 0;
+}
+.customer-profile label {
+  display: block;
+  margin: 20px 0;
+  font-size: 14px;
+}
+.customer-profile input,
+.customer-profile select {
+  display: block;
+  width: 100%;
+  padding: 14px;
+  border: 1px solid #ddd;
+  margin-top: 8px;
+  background: #fff;
+}
+.customer-profile h2 {
+  margin: 32px 0 12px;
+}
+.catalog-toolbar.has-open-filters > div:first-child {
+  border-right: 0;
+}
+.saved-address {
+  padding: 20px 0;
+  border-bottom: 1px solid #eee;
+}
+.saved-address h3 {
+  font-size: 15px;
+  margin-bottom: 10px;
+}
+.mashu-auth {
+  height: 100dvh;
+  width: 100%;
+  overflow: hidden;
+}
+.mashu-auth-shell {
+  height: 100%;
+  min-height: 0;
+}
+.mashu-auth-image {
+  grid-column: 1;
+  grid-row: 1;
+}
+.mashu-auth-content {
+  grid-column: 2;
+  grid-row: 1;
+  min-height: 0;
+  padding: clamp(12px, 3vh, 36px) 12%;
+  gap: 12px;
+}
+.mashu-auth-form > p {
+  margin: 12px -12px 22px;
+}
+.mashu-auth-form fieldset > label,
+.account-name-fields label {
+  margin-bottom: 12px;
+}
+.mashu-auth-form input:not([type="checkbox"]) {
+  padding: 12px 14px;
+  margin-top: 6px;
+}
+.mashu-auth-options {
+  margin: 4px 0 18px;
+}
+.mashu-signin,
+.mashu-google {
+  padding: 12px;
+}
+@media (max-height: 800px) {
+  .mashu-auth-form h1 {
+    font-size: 30px;
+  }
+  .mashu-auth-form > p {
+    margin: 8px 0 12px;
+    font-size: 12px;
+  }
+  .mashu-auth-form fieldset > label,
+  .account-name-fields label {
+    margin-bottom: 8px;
+    font-size: 12px;
+  }
+  .mashu-auth-form input:not([type="checkbox"]) {
+    padding: 9px 12px;
+  }
+  .mashu-auth-content {
+    padding-block: 12px;
+    gap: 8px;
+  }
+  .mashu-auth-brand {
+    font-size: 23px;
+  }
+  .mashu-auth-options {
+    margin: 0 0 10px;
+  }
+}
+@media (max-width: 699px) {
+  .mashu-auth-image {
+    display: none;
+  }
+  .mashu-auth-content {
+    grid-column: 1;
+    padding-inline: 8%;
+  }
+}
+.customer-profile #addresses,
+.account-orders-link {
+  border-top: 0.5px solid #ddd;
+  padding-top: 24px;
+  margin-top: 32px;
+}
+.address-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+}
+.address-choice {
+  display: flex !important;
+  align-items: center;
+  gap: 10px;
+}
+.address-choice input {
+  width: auto !important;
+  margin: 0 !important;
+}
+.checkout-main {
+  min-width: 0;
+}
+.checkout-main #addresses {
+  margin-bottom: 36px;
+  padding-bottom: 24px;
+  border-bottom: 0.5px solid #ddd;
+}
+.checkout-main #addresses form label {
+  display: block;
+  margin: 12px 0;
+}
+.checkout-main #addresses input:not([type="radio"]) {
+  display: block;
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #ddd;
+}
+.checkout-main #addresses fieldset {
+  border: 0;
+  padding: 0;
+}
+@media (min-width: 1200px) {
+  .listing-layout.filters-open {
+    gap: 48px;
+  }
+}
+@media (min-width: 700px) and (max-width: 1199px) {
+  .listing-layout.filters-open {
+    gap: 32px;
+  }
+}
+@media (min-width: 700px) {
+  .catalog-filters {
+    border-right: 0.5px solid #ddd;
+  }
+}
+.saved-address {
+  border-bottom-width: 0.5px;
+}
+.order-card {
+  display: block;
+  color: inherit;
+}
+.order-card:hover h3 {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.order-card:focus-visible {
+  outline: 1px solid #555;
+  outline-offset: 6px;
+}
+.order-status {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+  border-block: 0.5px solid #ddd;
+  padding: 24px 0;
+  margin: 24px 0;
+  text-transform: capitalize;
+}
+.order-status span {
+  font-size: 12px;
+  color: #888;
+}
+.order-item {
+  display: flex;
+  gap: 24px;
+  padding: 20px 0;
+  border-bottom: 0.5px solid #ddd;
+}
+.order-item img {
+  width: 80px;
+  height: 110px;
+  object-fit: cover;
+}
+.order-item h3 {
+  font-size: 15px;
+  margin-bottom: 12px;
+}
+.order-item p,
+.order-details section > p {
+  line-height: 1.8;
+}
+.order-total {
+  display: flex;
+  justify-content: space-between;
+  padding: 24px 0;
+}
+.order-cancel {
+  border-top: 0.5px solid #ddd;
+  margin-top: 32px;
+  padding-top: 12px;
+}
+.about-prose h2 {
+  font-size: 16px;
+  font-weight: 500;
+  margin: 36px 0 16px;
+}
+.marketplace-footer {
+  border-top: 0.5px solid #ddd;
+  padding: 56px 6% 24px;
+  background: white;
+}
+.marketplace-footer-columns {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 40px;
+}
+.marketplace-footer h2 {
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+  margin-bottom: 24px;
+}
+.marketplace-footer ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.marketplace-footer li {
+  margin: 0 0 14px;
+  font-size: 13px;
+  line-height: 1.6;
+  color: #777;
+}
+.marketplace-footer a:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.footer-intro {
+  max-width: 440px;
+  margin-bottom: 44px;
+}
+.footer-intro p {
+  font-size: 13px;
+  color: #777;
+  line-height: 1.8;
+  margin-top: 12px;
+}
+.footer-bottom {
+  margin-top: 36px;
+  display: flex;
+  justify-content: space-between;
+  gap: 24px;
+  border-top: 0.5px solid #ddd;
+  padding-top: 22px;
+  font-size: 10px;
+  color: #888;
+  line-height: 1.8;
+}
+.footer-bottom p:last-child {
+  text-align: right;
+}
+@media (max-width: 699px) {
+  .marketplace-footer {
+    padding: 36px 24px 20px;
+  }
+  .marketplace-footer-columns {
+    grid-template-columns: 1fr 1fr;
+    gap: 28px 20px;
+  }
+  .footer-bottom {
+    flex-direction: column;
+    gap: 12px;
+  }
+  .footer-bottom p:last-child {
+    text-align: left;
+  }
+}
+.order-status-label {
+  text-transform: capitalize;
+}
+.order-service {
+  border-top: 0.5px solid #ddd;
+  margin-top: 32px !important;
+  padding-top: 4px;
+}
+.order-service textarea {
+  width: 100%;
+  padding: 14px;
+  border: 1px solid #ddd;
+  margin-top: 8px;
+  font: inherit;
+  resize: vertical;
+}
+.order-service > p {
+  line-height: 1.8;
+  margin-top: 16px;
+}
+.request-toolbar {
+  display: flex;
+  justify-content: space-between;
+  gap: 24px;
+  align-items: center;
+  margin-bottom: 24px;
+}
+.request-toolbar label {
+  max-width: 240px;
+  flex: 1;
+}
+/* Editorial footer: introduction and four link columns share one row. */
+.marketplace-footer {
+  display: grid;
+  grid-template-columns: 1.6fr 3fr;
+  gap: 40px 7%;
+  padding: 64px 3.2% 24px;
+}
+.footer-intro {
+  margin: 0;
+  max-width: 420px;
+}
+.footer-intro .footer-brand {
+  display: inline-block;
+  margin-bottom: 4px;
+}
+.footer-intro p {
+  font-size: 14px;
+  line-height: 1.8;
+}
+.marketplace-footer-columns {
+  gap: 32px;
+}
+.footer-bottom {
+  grid-column: 1 / -1;
+  margin-top: 0;
+}
+.mega-menu.compact-nav-menu {
+  right: auto;
+  width: 250px;
+  max-width: calc(100vw - 24px);
+  padding: 22px 26px;
+  display: block;
+  border: 1px solid #ddd;
+  border-top: 2px solid #222;
+  box-shadow: 0 5px 12px #00000008;
+}
+.compact-nav-menu .menu-cards,
+.compact-nav-menu .menu-links > div > p {
+  display: none;
+}
+.compact-nav-menu .menu-links {
+  display: block;
+}
+.compact-nav-menu .menu-links a {
+  display: block;
+  font-size: 15px;
+  padding: 10px 0;
+  margin: 0;
+}
+@media (max-width: 999px) {
+  .marketplace-footer {
+    grid-template-columns: 1fr;
+    gap: 36px;
+  }
+}
+@media (max-width: 699px) {
+  .marketplace-footer {
+    padding: 40px 24px 24px;
   }
 }

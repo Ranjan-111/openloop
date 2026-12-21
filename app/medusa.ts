@@ -47,6 +47,7 @@ export async function placeMarketplaceOrder(input: {
     address: string;
     city: string;
     postal: string;
+    phone?: string;
   };
   coupon: string;
   note: string;
@@ -63,7 +64,16 @@ export async function placeMarketplaceOrder(input: {
   if (!pending || pending.signature !== signature) {
     const { cartId } = await sdk.client.fetch<{ cartId: string }>(
       "/openloop/cart",
-      { method: "POST", body: input },
+      {
+        method: "POST",
+        body: input,
+        headers: (() => {
+          const token =
+            sessionStorage.getItem("ma-shu-customer-token") ||
+            localStorage.getItem("ma-shu-customer-token");
+          return token ? { Authorization: `Bearer ${token}` } : undefined;
+        })(),
+      },
     );
     pending = { signature, cartId };
     sessionStorage.setItem(

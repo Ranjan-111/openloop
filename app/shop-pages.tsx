@@ -12,6 +12,8 @@ import {
   type Product,
 } from "./catalog";
 
+import AddressBook from "./account/account-sections";
+import { customerClient } from "./customer-auth";
 import { useCatalog } from "./commerce";
 import { remoteCommerce, placeMarketplaceOrder } from "./medusa";
 
@@ -91,7 +93,7 @@ export function collectionProducts(collection: string, products = catalog) {
         .split("|")
         .includes(product.category.toLowerCase()),
     );
-  else if (!["all", "men", "women"].includes(collection))
+  else if (!["all", "new-arrivals", "men", "women"].includes(collection))
     result = result.filter(
       (product) =>
         normal(product.collection) === normal(words) ||
@@ -556,7 +558,10 @@ export function CatalogPage({
     function restore() {
       const params = new URLSearchParams(window.location.search);
       setQuery(params.get("q") || "");
-      setSort(params.get("sort") || "featured");
+      setSort(
+        params.get("sort") ||
+          (collection === "new-arrivals" ? "newest" : "featured"),
+      );
       setPage(Math.max(1, Number(params.get("page")) || 1));
       setFilters({
         brand: params.getAll("brand"),
@@ -701,7 +706,10 @@ export function CatalogPage({
         )}
       </div>
       <div className="collection-content">
-        <div className="catalog-toolbar" ref={resultsTop}>
+        <div
+          className={`catalog-toolbar ${filtersOpen ? "has-open-filters" : ""}`}
+          ref={resultsTop}
+        >
           <div>
             <button
               hidden={filtersOpen}
@@ -709,7 +717,7 @@ export function CatalogPage({
               aria-controls="catalog-filters"
               onClick={() => setFiltersOpen(!filtersOpen)}
             >
-              Filter {activeCount ? `(${activeCount})` : "+"}
+              Filter {activeCount ? `(${activeCount})` : ""}
             </button>
           </div>
           <p role="status">{filtered.length} products</p>{" "}
@@ -1334,6 +1342,40 @@ export function CheckoutPage({
   const [error, setError] = useState("");
   const [complete, setComplete] = useState<Order | null>(null);
   const [placing, setPlacing] = useState(false);
+  const [signedCustomer, setSignedCustomer] = useState(false);
+  const [contact, setContact] = useState<Record<string, string>>({});
+  useEffect(() => {
+    if (
+      !localStorage.getItem("ma-shu-customer-token") &&
+      !sessionStorage.getItem("ma-shu-customer-token")
+    )
+      return;
+    customerClient(Boolean(localStorage.getItem("ma-shu-customer-token")))
+      .then(({ client }) => client.store.customer.retrieve())
+      .then(({ customer }) => {
+        setSignedCustomer(true);
+        const profile = (customer.metadata?.profile || {}) as Record<
+          string,
+          string
+        >;
+        const address =
+          customer.addresses?.find((a) => a.is_default_shipping) ||
+          customer.addresses?.[0];
+        setContact({
+          email: customer.email || "",
+          name: address
+            ? [address.first_name, address.last_name].filter(Boolean).join(" ")
+            : [customer.first_name, customer.last_name]
+                .filter(Boolean)
+                .join(" "),
+          phone: address?.phone || customer.phone || "",
+          address: address?.address_1 || profile.address || "",
+          city: address?.city || profile.city || "",
+          postal: address?.postal_code || profile.postal_code || "",
+        });
+      })
+      .catch(() => {});
+  }, []);
   const subtotal = cart.reduce(
     (sum, line) =>
       sum +
@@ -1370,6 +1412,7 @@ export function CheckoutPage({
             address: String(form.get("address")),
             city: String(form.get("city")),
             postal: String(form.get("postal")),
+            phone: String(form.get("phone") || ""),
           },
           coupon: discount ? "OPEN10" : "",
           note,
@@ -1441,65 +1484,130 @@ export function CheckoutPage({
     );
   return (
     <section className="checkout-page">
-      <form onSubmit={placeOrder}>
-        <h1>Checkout</h1>
-        <p className="demo-note">
-          Demo checkout · no real payment or delivery.
-        </p>
-        <h2>Contact</h2>
-        <label>
-          Email
-          <input type="email" name="email" autoComplete="email" required />
-        </label>
-        <h2>Delivery</h2>
-        <label>
-          Full name
-          <input name="name" autoComplete="name" required />
-        </label>
-        <label>
-          Address
-          <input name="address" autoComplete="street-address" required />
-        </label>
-        <div className="checkout-two">
+      <div className="checkout-main">
+        {signedCustomer && (
+          <AddressBook
+            onSelect={(address) =>
+              setContact((current) => ({
+                ...current,
+                name: [address.first_name, address.last_name]
+                  .filter(Boolean)
+                  .join(" "),
+                phone: address.phone || "",
+                address: address.address_1 || "",
+                city: address.city || "",
+                postal: address.postal_code || "",
+              }))
+            }
+          />
+        )}
+        <form onSubmit={placeOrder}>
+          <h1>Checkout</h1>
+          <p className="demo-note">
+            Demo checkout · no real payment or delivery.
+          </p>
+          <h2>Contact</h2>
           <label>
-            City
-            <input name="city" autoComplete="address-level2" required />
-          </label>
-          <label>
-            Postal code
+            Email
             <input
-              name="postal"
-              autoComplete="postal-code"
-              pattern="[0-9]{6}"
-              inputMode="numeric"
+              type="email"
+              name="email"
+              value={contact.email || ""}
+              onChange={(e) =>
+                setContact({ ...contact, email: e.target.value })
+              }
+              autoComplete="email"
               required
-              title="Enter a six-digit Indian postal code"
             />
           </label>
-        </div>
-        <label>
-          Country
-          <select name="country">
-            <option>India</option>
-          </select>
-        </label>
-        <h2>Shipping</h2>
-        <label className="checkout-option">
-          <input type="radio" name="shipping" defaultChecked /> Standard demo
-          delivery · Free
-        </label>
-        <h2>Payment</h2>
-        <label className="checkout-option">
-          <input type="radio" name="payment" defaultChecked /> Demo payment · no
-          charge
-        </label>
-        <p role="alert">{error}</p>
-        <button className="solid-button" type="submit" disabled={placing}>
-          {placing
-            ? "Placing order…"
-            : `Place demo order · ${money(subtotal - reduction)}`}
-        </button>
-      </form>
+          <label>
+            Phone
+            <input
+              name="phone"
+              type="tel"
+              autoComplete="tel"
+              value={contact.phone || ""}
+              onChange={(e) =>
+                setContact({ ...contact, phone: e.target.value })
+              }
+            />
+          </label>
+          <h2>Delivery</h2>
+          <label>
+            Full name
+            <input
+              name="name"
+              value={contact.name || ""}
+              onChange={(e) => setContact({ ...contact, name: e.target.value })}
+              autoComplete="name"
+              required
+            />
+          </label>
+          <label>
+            Address
+            <input
+              name="address"
+              value={contact.address || ""}
+              onChange={(e) =>
+                setContact({ ...contact, address: e.target.value })
+              }
+              autoComplete="street-address"
+              required
+            />
+          </label>
+          <div className="checkout-two">
+            <label>
+              City
+              <input
+                name="city"
+                value={contact.city || ""}
+                onChange={(e) =>
+                  setContact({ ...contact, city: e.target.value })
+                }
+                autoComplete="address-level2"
+                required
+              />
+            </label>
+            <label>
+              Postal code
+              <input
+                name="postal"
+                value={contact.postal || ""}
+                onChange={(e) =>
+                  setContact({ ...contact, postal: e.target.value })
+                }
+                autoComplete="postal-code"
+                pattern="[0-9]{6}"
+                inputMode="numeric"
+                required
+                title="Enter a six-digit Indian postal code"
+              />
+            </label>
+          </div>
+          <label>
+            Country
+            <select name="country">
+              <option>India</option>
+            </select>
+          </label>
+          <h2>Shipping</h2>
+          <label className="checkout-option">
+            <input type="radio" name="shipping" defaultChecked /> Standard demo
+            delivery · Free
+          </label>
+          <h2>Payment</h2>
+          <label className="checkout-option">
+            <input type="radio" name="payment" defaultChecked /> Demo payment ·
+            no charge
+          </label>
+          <p role="alert">{error}</p>
+          <button className="solid-button" type="submit" disabled={placing}>
+            {placing
+              ? "Placing order…"
+              : `Place demo order · ${money(subtotal - reduction)}`}
+          </button>
+        </form>
+      </div>
       <aside className="checkout-summary">
         <h2>Order summary</h2>
         {cart.map((line) => {
